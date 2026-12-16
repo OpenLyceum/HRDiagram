@@ -18,9 +18,7 @@
       "bpRp": "Couleur Gaia BP − RP",
       "luminosity": "Luminosité (L<sub>☉</sub>)",
       "absoluteMagnitude": "Magnitude absolue M<sub>V</sub>",
-      "absoluteG": "Magnitude absolue M<sub>G</sub>",
-      "hotter": "plus chaude",
-      "brighter": "plus lumineuse"
+      "absoluteG": "Magnitude absolue M<sub>G</sub>"
     },
     "overlays": {
       "title": "Afficher",
@@ -55,7 +53,6 @@
     "size": {
       "title": "Taille comparée au Soleil",
       "star": "Étoile",
-      "toScale": "Dessiné à l'échelle",
       "tooSmall": "trop petit pour être visible à cette échelle"
     },
     "keyboardHelp": {

@@ -18,9 +18,7 @@
       "bpRp": "Gaia color BP − RP",
       "luminosity": "Luminosity (L<sub>☉</sub>)",
       "absoluteMagnitude": "Absolute magnitude M<sub>V</sub>",
-      "absoluteG": "Absolute magnitude M<sub>G</sub>",
-      "hotter": "hotter",
-      "brighter": "more luminous"
+      "absoluteG": "Absolute magnitude M<sub>G</sub>"
     },
     "overlays": {
       "title": "Show",
@@ -55,7 +53,6 @@
     "size": {
       "title": "Size compared to the Sun",
       "star": "Star",
-      "toScale": "Drawn to scale",
       "tooSmall": "too small to see at this scale"
     },
     "keyboardHelp": {
