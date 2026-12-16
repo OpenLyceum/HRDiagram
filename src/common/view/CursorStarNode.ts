@@ -3,7 +3,7 @@ import { CURSOR_STAR_NODE_SETTINGS } from "../../HRDiagramConstants.js";
  * CursorStarNode.ts
  *
  * A star the user moves on the HR diagram: a disc in the star's blackbody colour inside a cross-hair
- * ring. Drag it with the pointer, or focus it and use the arrow keys (Shift for fine steps). Moves are
+ * ring. Drag it with the pointer, or focus it and use the arrow or WASD keys (Shift for fine steps). Moves are
  * made in view space and converted back to temperature and luminosity, so the arrows move the marker
  * the way they point on any choice of axes.
  *
@@ -13,7 +13,7 @@ import { CURSOR_STAR_NODE_SETTINGS } from "../../HRDiagramConstants.js";
 import { Multilink, type TReadOnlyProperty } from "scenerystack/axon";
 import { Vector2 } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
-import { Circle, DragListener, KeyboardListener, Node, type NodeOptions, Path, Text } from "scenerystack/scenery";
+import { Circle, Node, type NodeOptions, Path, RichDragListener, Text } from "scenerystack/scenery";
 import HRDiagramColors from "../../HRDiagramColors.js";
 import { CURSOR_STAR, FONTS } from "../../HRDiagramConstants.js";
 import { blackbodyColor } from "./blackbodyColor.js";
@@ -91,42 +91,27 @@ export class CursorStarNode extends Node {
       apply(temperature, luminosity);
     };
 
-    this.addInputListener(
-      new DragListener({
+    // One listener for pointer and keyboard. Keyboard steps are view-space pixels (Shift for fine
+    // steps), so the arrows move the marker the way they point on any choice of axes.
+    const dragListener = new RichDragListener({
+      dragListenerOptions: {
         drag: (event) => this.moveToViewPoint(chart.plotLayer.globalToLocalPoint(event.pointer.point)),
-      }),
-    );
-
-    const stepBy = (dx: number, dy: number): void => {
-      this.moveToViewPoint(chart.viewPositionOf(temperatureProperty.value, luminosityProperty.value).plusXY(dx, dy));
-    };
-    this.addInputListener(
-      new KeyboardListener({
-        keys: [
-          "arrowLeft",
-          "arrowRight",
-          "arrowUp",
-          "arrowDown",
-          "shift+arrowLeft",
-          "shift+arrowRight",
-          "shift+arrowUp",
-          "shift+arrowDown",
-        ],
-        fire: (_event, keysPressed) => {
-          const step = keysPressed.startsWith("shift") ? CURSOR_STAR.FINE_KEY_STEP : CURSOR_STAR.KEY_STEP;
-          const key = keysPressed.replace("shift+", "");
-          if (key === "arrowLeft") {
-            stepBy(-step, 0);
-          } else if (key === "arrowRight") {
-            stepBy(step, 0);
-          } else if (key === "arrowUp") {
-            stepBy(0, -step);
-          } else {
-            stepBy(0, step);
-          }
+      },
+      keyboardDragListenerOptions: {
+        dragDelta: CURSOR_STAR.KEY_STEP,
+        shiftDragDelta: CURSOR_STAR.FINE_KEY_STEP,
+        drag: (_event, listener) => {
+          this.moveToViewPoint(
+            chart.viewPositionOf(temperatureProperty.value, luminosityProperty.value).plus(listener.modelDelta),
+          );
         },
-      }),
-    );
+      },
+    });
+    this.addInputListener(dragListener);
+    this.disposeEmitter.addListener(() => {
+      this.removeInputListener(dragListener);
+      dragListener.dispose();
+    });
 
     const place = (): void => {
       this.translation = chart.viewPositionOf(temperatureProperty.value, luminosityProperty.value);

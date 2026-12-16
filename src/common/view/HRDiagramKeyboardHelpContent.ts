@@ -3,7 +3,7 @@
  *
  * The keyboard-help dialog ("?" in the navigation bar). Each screen passes the options that match
  * the controls it actually has:
- *  - moveStar: CursorStarNode markers (arrows, Shift for fine steps) — Explore, Radius
+ *  - moveStar: CursorStarNode markers (the standard drag section: arrows or WASD, Shift for fine steps) — Explore, Radius
  *  - selectStar: the Star Samples plot (left/right step through stars, Escape clears)
  *  - sliders: HSliders — Explore, Gaia Census
  *  - comboBox: AxisControlsNode / find combo boxes — Explore, Star Samples, Gaia Census
@@ -16,6 +16,7 @@ import {
   KeyboardHelpIconFactory,
   KeyboardHelpSection,
   KeyboardHelpSectionRow,
+  MoveDraggableItemsKeyboardHelpSection,
   SliderControlsKeyboardHelpSection,
   TextKeyNode,
   TwoColumnKeyboardHelpContent,
@@ -37,13 +38,7 @@ export class HRDiagramKeyboardHelpContent extends TwoColumnKeyboardHelpContent {
 
     if (options.moveStar) {
       leftColumn.push(
-        new KeyboardHelpSection(strings.titleStringProperty, [
-          KeyboardHelpSectionRow.labelWithIcon(strings.moveStringProperty, KeyboardHelpIconFactory.arrowKeysRowIcon()),
-          KeyboardHelpSectionRow.labelWithIcon(
-            strings.moveFineStringProperty,
-            KeyboardHelpIconFactory.shiftPlusIcon(KeyboardHelpIconFactory.arrowKeysRowIcon()),
-          ),
-        ]),
+        new MoveDraggableItemsKeyboardHelpSection({ headingStringProperty: strings.titleStringProperty }),
       );
     }
     if (options.selectStar) {
