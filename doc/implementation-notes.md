@@ -5,17 +5,22 @@ Developer-facing notes. The physics and the data are described in [model.md](./m
 ## Architecture
 
 ```
-main.ts
-  ├─ ExploreScreen      ExploreModel { settings: DiagramSettings, star: MovableStar }
-  ├─ RadiusScreen       RadiusModel  { settings, starA, starB, constraintProperty, B ÷ A ratios }
-  ├─ StarSamplesScreen  StarSamplesModel { settings, sampleProperty, category filters, selectedStarProperty }
-  └─ GaiaCensusScreen   GaiaCensusModel  { settings, distance/brightness limits, colorBy, selectionProperty }
+src/main.ts
+  ├─ src/explore/       ExploreScreen      ExploreModel { settings: DiagramSettings, star: MovableStar }
+  ├─ src/radius/        RadiusScreen       RadiusModel  { settings, starA, starB, constraintProperty, B ÷ A ratios }
+  ├─ src/star-samples/  StarSamplesScreen  StarSamplesModel { settings, sampleProperty, category filters, selectedStarProperty }
+  └─ src/gaia-census/   GaiaCensusScreen   GaiaCensusModel  { settings, distance/brightness limits, colorBy, selectionProperty }
+
+src/preferences/
+  HRDiagramPreferencesModel.ts, HRDiagramPreferencesNode.ts, hRDiagramQueryParameters.ts
+  ("Show equations" preference passed to ExploreScreen and RadiusScreen)
 
 src/common/model/
   stellarPhysics.ts     pure functions + Interpolator over the bundled reference tables
   spectralTypes.ts      spectral codes, MK parser, temperature scales by class
   luminosityClasses.ts  class curves and the instability strip, as (T, L) lists
   StarCatalog.ts        snapshot → NAMED_STARS (Star objects) and GAIA_CENSUS (typed columns)
+  StarCategory.ts       typed category enumeration (`dwarf`, `subgiant`, `giant`, `supergiant`, `whiteDwarf`)
   AxisQuantity.ts       what an axis shows, how to place (T, L) or a star, and the inverse
   DiagramSettings.ts    axes + guide visibility, one per screen
   MovableStar.ts        log T / log L Properties, derived T, L, R
@@ -57,6 +62,13 @@ No screen has a clock; `step(dt)` is empty everywhere.
   group. Picking uses the view positions cached at paint time.
 - **Layout regions never overlap.** Every view places its content through `placeInRegion`
   (PlanetaryConfigurations pattern). `tests/browser/layout.spec.ts` checks all screens in en/fr/es.
+- **Bare equation toggle links.** `src/preferences/hRDiagramQueryParameters.ts` declares
+  `showEquations` with `type: "custom"` (`defaultValue: true`, `parse: (v) => v !== "false"`), so
+  bare `?showEquations` links keep equations visible while `?showEquations=false` hides them.
+- **Typed chart and selection keys.** Enumeration keys (`AxisQuantity.key`, `StarCategory.key`,
+  `StarSample.key`, `StarConstraint.key`, `ColorBy.key`) and `OVERLAY_CLASSES` in
+  `luminosityClasses.ts` use narrow literal unions / `as const satisfies` so views index into
+  `StringManager` string groups directly without `Record<string, ...>` casts.
 
 ## Data pipeline (`scripts/catalog/fetch-catalog.ts`)
 
@@ -72,7 +84,7 @@ No screen has a clock; `step(dt)` is empty everywhere.
    Hipparcos–Gaia best-neighbour table and the DR3 parallax. It keeps stars with V < 3 or plx > 95 mas.
 5. Names the stars with `StarNamer` in `scripts/catalog/fetch-catalog.ts` (build-time
    only; the runtime catalogue is `src/common/model/StarCatalog.ts` reading
-   `data/namedStars.json`):
+   `src/common/model/data/namedStars.json`):
    - IAU-CSN proper names by HIP;
    - HYG designations by HIP, or by position plus magnitude for Gaia-only stars;
    - each HYG star is used at most once.
@@ -88,7 +100,15 @@ To refresh, run `npm run fetch-data`, check the printed summary, run `npm test`,
   the spectral-type parser, and the decoded catalogue: Sirius, Arcturus, Betelgeuse and Proxima land
   at their literature values, and the census mix is checked.
 - `tests/memory-leak.test.ts`:
-  - `PointCloudNode` disposal;
-  - guide redraws and axis switches must not add listeners to global string Properties.
-- `tests/browser/layout.spec.ts` checks region overlap in every screen and locale.
-- `npm run test:fuzz` runs the pointer and keyboard fuzz.
+  - `PointCloudNode` disposal (including releasing `ChartTransform.changedEmitter` listeners);
+  - create/drop garbage collection of all four screen models (`ExploreModel`, `RadiusModel`,
+    `StarSamplesModel`, `GaiaCensusModel`), which live for the page lifetime and have no `dispose()`;
+  - listener-count stability across guide redraws, axis switches, and driving `HRChartNode`,
+    `CursorStarNode`, `SizeComparisonNode`, `StarCardNode`, and `StarPlotNode`.
+- `npm run test:browser` runs `tests/browser/layout.spec.ts`, checking region overlap in every
+  screen and locale.
+- Node >= 26 is required (`devEngines`; `node` runs TypeScript scripts such as
+  `scripts/catalog/fetch-catalog.ts` directly). Fleet checks also cover Playwright fuzz
+  (`npm run test:fuzz`), headless and browser soaks (`npm run test:soak`), dependency boundaries
+  (`npm run check:architecture`, `npm run test:architecture`), and unused-code checks
+  (`npm run check:unused`).
