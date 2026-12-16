@@ -160,6 +160,8 @@ export class StarPlotNode extends Node {
         hoverLabel.visible = false;
       },
     });
+    // Pointer-only: a press picks a star. The keyboard path is the KeyboardListener below, whose
+    // arrows step the selection through the stars, so there is nothing for a keyboard drag to move.
     hitArea.addInputListener(
       new DragListener({
         press: (event) => {
