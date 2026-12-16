@@ -14,6 +14,7 @@ import { GridBox, HSeparator, Node, RichText, Text, VBox } from "scenerystack/sc
 import { ResetAllButton } from "scenerystack/scenery-phet";
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
 import { AquaRadioButtonGroup } from "scenerystack/sun";
+import { Utterance } from "scenerystack/utterance-queue";
 import { FLAT_RESET_ALL_BUTTON_OPTIONS } from "../../common/HRDiagramButtonOptions.js";
 import { HRDiagramPanel } from "../../common/HRDiagramPanel.js";
 import type { MovableStar } from "../../common/model/MovableStar.js";
@@ -262,5 +263,13 @@ export class RadiusScreenView extends ScreenView {
 
     this.pdomPlayAreaNode.pdomOrder = [cursorA, cursorB];
     this.pdomControlAreaNode.pdomOrder = [constraintGroup, overlayCheckboxes, resetAllButton];
+
+    const ratioUtterance = new Utterance();
+    model.radiusRatioProperty.lazyLink((radiusRatio) => {
+      ratioUtterance.alert = StringUtils.fillIn(a11y.responses.ratioUpdatedPatternStringProperty.value, {
+        radius: formatValue(radiusRatio, RADIUS_SCREEN_VIEW_SETTINGS.RATIO_DIGITS),
+      });
+      this.addAccessibleContextResponse(ratioUtterance);
+    });
   }
 }

@@ -175,7 +175,11 @@ export class GaiaCensusScreenView extends ScreenView {
         constrainValue: (value: number) => roundToInterval(value, 10 ** -decimals),
         pdomCreateAriaValueText: (value: number | null) =>
           StringUtils.fillIn(valuePattern.value, { value: value === null ? "" : formatFixed(value, decimals) }),
-        pdomDependencies: [valuePattern],
+        pdomCreateContextResponseAlert: () =>
+          StringUtils.fillIn(strings.plottedPatternStringProperty.value, {
+            count: formatInteger(model.selectionProperty.value.count),
+          }),
+        pdomDependencies: [valuePattern, strings.plottedPatternStringProperty],
         ...(enabledProperty ? { enabledProperty } : {}),
       });
     const distanceSlider = slider(
@@ -218,7 +222,12 @@ export class GaiaCensusScreenView extends ScreenView {
           }),
         ],
       }),
-      { ...HR_DIAGRAM_CHECKBOX_OPTIONS, accessibleName: strings.brightnessLimitStringProperty },
+      {
+        ...HR_DIAGRAM_CHECKBOX_OPTIONS,
+        accessibleName: strings.brightnessLimitStringProperty,
+        accessibleContextResponseChecked: a11y.responses.brightnessLimitEnabledStringProperty,
+        accessibleContextResponseUnchecked: a11y.responses.brightnessLimitDisabledStringProperty,
+      },
     );
     const selectionPanel = new HRDiagramPanel(
       new VBox({

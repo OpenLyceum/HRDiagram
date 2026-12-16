@@ -150,7 +150,11 @@ export class ExploreScreenView extends ScreenView {
         accessibleName: name,
         pdomCreateAriaValueText: (value: number | null) =>
           StringUtils.fillIn(valuePattern.value, { value: value === null ? "" : format(10 ** value) }),
-        pdomDependencies: [valuePattern],
+        pdomCreateContextResponseAlert: () =>
+          StringUtils.fillIn(a11y.responses.radiusUpdatedPatternStringProperty.value, {
+            radius: formatValue(model.star.radiusProperty.value, EXPLORE_SCREEN_VIEW_SETTINGS.RADIUS_TEXT_DIGITS),
+          }),
+        pdomDependencies: [valuePattern, a11y.responses.radiusUpdatedPatternStringProperty],
       });
     const temperatureSlider = slider(
       model.star.logTemperatureProperty,

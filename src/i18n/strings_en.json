@@ -147,6 +147,9 @@
         "cursorStarHelp": "Left and right arrows change the temperature, up and down arrows the luminosity. Hold Shift for small steps.",
         "temperatureValuePattern": "{{value}} kelvin",
         "luminosityValuePattern": "{{value}} times the Sun"
+      },
+      "responses": {
+        "radiusUpdatedPattern": "Radius is {{radius}} times the Sun's."
       }
     },
     "radius": {
@@ -160,6 +163,9 @@
         "starA": "Star A",
         "starB": "Star B",
         "starHelp": "Arrow keys move the star across the diagram. Hold Shift for small steps."
+      },
+      "responses": {
+        "ratioUpdatedPattern": "Star B is {{radius}} times the size of star A."
       }
     },
     "starSamples": {
@@ -174,6 +180,9 @@
         "stars": "Stars on the diagram",
         "starsHelp": "Left and right arrows select the next cooler or hotter star.",
         "selectedPattern": "{{name}}: {{temperature}} kelvin, {{luminosity}} times the Sun's luminosity, {{radius}} times its radius."
+      },
+      "responses": {
+        "selectionCleared": "Star selection cleared."
       }
     },
     "gaiaCensus": {
@@ -186,6 +195,10 @@
       "controls": {
         "distanceValuePattern": "{{value}} parsecs",
         "magnitudeValuePattern": "magnitude {{value}}"
+      },
+      "responses": {
+        "brightnessLimitEnabled": "Brightness limit turned on.",
+        "brightnessLimitDisabled": "Brightness limit turned off."
       }
     }
   },

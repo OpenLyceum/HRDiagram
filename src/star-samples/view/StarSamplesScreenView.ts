@@ -14,6 +14,7 @@ import { HBox, Node, Text, VBox } from "scenerystack/scenery";
 import { ResetAllButton } from "scenerystack/scenery-phet";
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
 import { AquaRadioButtonGroup, Checkbox, ComboBox } from "scenerystack/sun";
+import { Utterance } from "scenerystack/utterance-queue";
 import {
   FLAT_RESET_ALL_BUTTON_OPTIONS,
   HR_DIAGRAM_COMBO_BOX_OPTIONS,
@@ -24,7 +25,7 @@ import { HRDiagramPanel } from "../../common/HRDiagramPanel.js";
 import { BRIGHTEST_LIMIT_V, NAMED_STARS, NEAREST_LIMIT_PC, type Star } from "../../common/model/StarCatalog.js";
 import { StarCategory } from "../../common/model/StarCategory.js";
 import { AxisControlsNode } from "../../common/view/AxisControlsNode.js";
-import { formatInteger } from "../../common/view/format.js";
+import { formatInteger, formatValue } from "../../common/view/format.js";
 import { HRChartNode } from "../../common/view/HRChartNode.js";
 import { HROverlayNode } from "../../common/view/HROverlayNode.js";
 import { MarkerIconNode } from "../../common/view/MarkerIconNode.js";
@@ -82,6 +83,7 @@ export class StarSamplesScreenView extends ScreenView {
 
     const common = StringManager.getInstance().getCommonStrings();
     const strings = StringManager.getInstance().getStarSamplesStrings();
+    const a11y = StringManager.getInstance().getStarSamplesA11yStrings();
     const layout = chartStripAndPanelsLayout(this.layoutBounds);
     const listParent = new Node();
     const textNode = (value: TReadOnlyProperty<string>, maxWidth = PANEL_CONTENT_WIDTH, font = FONTS.LABEL): Text =>
@@ -279,5 +281,25 @@ export class StarSamplesScreenView extends ScreenView {
 
     this.pdomPlayAreaNode.pdomOrder = [starPlot, sampleGroup, ...categoryCheckboxes, findComboBox];
     this.pdomControlAreaNode.pdomOrder = [overlayCheckboxes, axisControls, resetAllButton];
+
+    const selectionUtterance = new Utterance();
+    model.selectedStarProperty.lazyLink((star) => {
+      selectionUtterance.alert =
+        star === null
+          ? a11y.responses.selectionClearedStringProperty.value
+          : StringUtils.fillIn(a11y.controls.selectedPatternStringProperty.value, {
+              name: star.name,
+              temperature: formatInteger(Number(star.temperature.toPrecision(3))),
+              luminosity: formatValue(star.luminosity, 2),
+              radius: formatValue(star.radius, 2),
+            });
+      this.addAccessibleContextResponse(selectionUtterance);
+    });
+
+    const sampleUtterance = new Utterance();
+    model.sampleProperty.lazyLink(() => {
+      sampleUtterance.alert = shownTextProperty.value;
+      this.addAccessibleContextResponse(sampleUtterance);
+    });
   }
 }

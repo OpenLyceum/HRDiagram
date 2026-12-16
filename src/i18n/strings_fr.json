@@ -147,6 +147,9 @@
         "cursorStarHelp": "Les flèches gauche et droite changent la température, haut et bas la luminosité. Maintenez Maj pour de petits pas.",
         "temperatureValuePattern": "{{value}} kelvins",
         "luminosityValuePattern": "{{value}} fois le Soleil"
+      },
+      "responses": {
+        "radiusUpdatedPattern": "Le rayon vaut {{radius}} fois celui du Soleil."
       }
     },
     "radius": {
@@ -160,6 +163,9 @@
         "starA": "Étoile A",
         "starB": "Étoile B",
         "starHelp": "Les flèches déplacent l'étoile sur le diagramme. Maintenez Maj pour de petits pas."
+      },
+      "responses": {
+        "ratioUpdatedPattern": "L'étoile B est {{radius}} fois plus grande que l'étoile A."
       }
     },
     "starSamples": {
@@ -174,6 +180,9 @@
         "stars": "Étoiles sur le diagramme",
         "starsHelp": "Les flèches gauche et droite choisissent l'étoile suivante, plus froide ou plus chaude.",
         "selectedPattern": "{{name}} : {{temperature}} kelvins, {{luminosity}} fois la luminosité du Soleil, {{radius}} fois son rayon."
+      },
+      "responses": {
+        "selectionCleared": "Sélection d'étoile effacée."
       }
     },
     "gaiaCensus": {
@@ -186,6 +195,10 @@
       "controls": {
         "distanceValuePattern": "{{value}} parsecs",
         "magnitudeValuePattern": "magnitude {{value}}"
+      },
+      "responses": {
+        "brightnessLimitEnabled": "Limite de brillance activée.",
+        "brightnessLimitDisabled": "Limite de brillance désactivée."
       }
     }
   },
