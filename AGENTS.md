@@ -86,12 +86,14 @@ Standard fleet pattern:
 
 ## Compliance carve-outs
 
-- **Hardcoded colors:**
-  - `DISTANCE_COLORS` in `src/gaia-census/view/GaiaCensusScreenView.ts` is a fixed sequential palette
-    that reads on both the dark and the projector chart.
-  - Marker outlines (`rgba(0,0,0,0.6)`) in `src/star-samples/view/StarPlotNode.ts`.
-  - The disc gradients in `src/common/HRDiagramScreenIcons.ts`, which are star colours, not theme
-    colours.
+None. This sim follows the template, the compliance audit and the skill probes without approved deviations.
+
+## Design decisions
+
+Deliberate departures from fleet conventions, kept here to explain them. No Baton check reads this section; exemptions a check needs stay under Compliance carve-outs.
+
+- **Star colours in the screen icons.** The disc gradients in `src/common/HRDiagramScreenIcons.ts`
+  are star colours, not theme colours.
 
 ## Commands
 

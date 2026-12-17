@@ -204,6 +204,35 @@ const HRDiagramColors = {
 
   // ── Moved from views (no-inline-color) ─────────────────────────────────────
 
+  /** Translucent outline around the star-sample markers on the Star Samples plot. */
+  starMarkerOutlineColorProperty: new ProfileColorProperty(HRDiagramNamespace, "starMarkerOutline", {
+    default: "rgba(0,0,0,0.6)",
+    projector: "rgba(0,0,0,0.6)",
+  }),
+
+  // Gaia Census distance bins, near (warm) to far (cool). One palette for both
+  // profiles: it is legible on the dark and the light chart.
+  distanceBin0ColorProperty: new ProfileColorProperty(HRDiagramNamespace, "distanceBin0", {
+    default: "#ffd23f",
+    projector: "#ffd23f",
+  }),
+  distanceBin1ColorProperty: new ProfileColorProperty(HRDiagramNamespace, "distanceBin1", {
+    default: "#ff9f43",
+    projector: "#ff9f43",
+  }),
+  distanceBin2ColorProperty: new ProfileColorProperty(HRDiagramNamespace, "distanceBin2", {
+    default: "#ee5a6f",
+    projector: "#ee5a6f",
+  }),
+  distanceBin3ColorProperty: new ProfileColorProperty(HRDiagramNamespace, "distanceBin3", {
+    default: "#b45fd6",
+    projector: "#b45fd6",
+  }),
+  distanceBin4ColorProperty: new ProfileColorProperty(HRDiagramNamespace, "distanceBin4", {
+    default: "#5b8cff",
+    projector: "#5b8cff",
+  }),
+
   /** Outline around star dots (screen icon and cursor-star disc). */
   starOutlineColorProperty: new ProfileColorProperty(HRDiagramNamespace, "starOutline", {
     default: "#000000",

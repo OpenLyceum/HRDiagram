@@ -58,7 +58,13 @@ const CATEGORY_COLORS = new Map([
 ]);
 
 /** Distance-bin colours, near (warm) to far (cool); legible on dark and light charts. */
-const DISTANCE_COLORS = ["#ffd23f", "#ff9f43", "#ee5a6f", "#b45fd6", "#5b8cff"];
+const DISTANCE_COLORS = [
+  HRDiagramColors.distanceBin0ColorProperty,
+  HRDiagramColors.distanceBin1ColorProperty,
+  HRDiagramColors.distanceBin2ColorProperty,
+  HRDiagramColors.distanceBin3ColorProperty,
+  HRDiagramColors.distanceBin4ColorProperty,
+];
 
 export class GaiaCensusScreenView extends ScreenView {
   public constructor(model: GaiaCensusModel, providedOptions?: GaiaCensusScreenViewOptions) {
@@ -119,7 +125,7 @@ export class GaiaCensusScreenView extends ScreenView {
       alpha: category === StarCategory.DWARF ? GAIA.DWARF_ALPHA : GAIA.OTHER_ALPHA,
     }));
     const distanceStyles: PointStyle[] = DISTANCE_COLORS.map((color) => ({
-      css: () => color,
+      css: () => color.value.toCSS(),
       radius: GAIA.POINT_RADIUS,
       alpha: GAIA.DWARF_ALPHA,
     }));
