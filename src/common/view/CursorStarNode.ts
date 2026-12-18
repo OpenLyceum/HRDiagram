@@ -42,6 +42,7 @@ export class CursorStarNode extends Node {
       cursor: "pointer",
       tagName: "div",
       focusable: true,
+      focusHighlight: Shape.circle(0, 0, CURSOR_STAR.RING_RADIUS + CURSOR_STAR.CROSS_LENGTH + 4),
       ...nodeOptions,
     });
 
