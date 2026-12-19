@@ -45,13 +45,7 @@ export type PlottableStar = {
 };
 
 type AxisQuantityKey =
-  | "temperature"
-  | "colorIndex"
-  | "spectralType"
-  | "bpRp"
-  | "luminosity"
-  | "absoluteMagnitude"
-  | "absoluteG";
+  "temperature" | "colorIndex" | "spectralType" | "bpRp" | "luminosity" | "absoluteMagnitude" | "absoluteG";
 
 type AxisQuantityConfig = {
   readonly key: AxisQuantityKey;
