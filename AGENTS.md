@@ -86,7 +86,8 @@ Standard fleet pattern:
 
 ## Compliance carve-outs
 
-None. This sim follows the template, the compliance audit and the skill probes without approved deviations.
+- `biome.json`: excludes `src/common/model/data/`, the Gaia and Hipparcos snapshot written by `npm run fetch-data`.
+- `fetch-data`: takes a new snapshot of the star catalogues (`scripts/catalog/fetch-catalog.ts`; needs network).
 
 ## Design decisions
 
