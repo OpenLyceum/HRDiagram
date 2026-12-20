@@ -1,8 +1,7 @@
-# Model - HR Diagram
+# HR Diagram — Model
 
-This document describes the model (the physics, the data and the simplifications) in terms for an
-educator. It is the companion to [implementation-notes.md](./implementation-notes.md), which is for
-developers.
+The physics, the data and their limits, for educators. Architecture and design decisions are in
+[implementation-notes.md](./implementation-notes.md).
 
 ## Overview
 
@@ -15,6 +14,31 @@ lets students:
 - separate the effect of temperature from the effect of luminosity on the radius;
 - plot real stars to see that most nearby stars are faint red dwarfs, while the stars we see in the
   sky are mostly luminous ones far away.
+
+It modernizes NAAP's Flash *HR Diagram Explorer* and covers the NAAP student guide (Q1–Q16) on four
+screens:
+
+- **Explore:** one movable star and the Sun, with guides (main sequence, luminosity classes, lines
+  of equal radius, instability strip), a choice of axes, readouts and a to-scale size comparison.
+- **Radius:** stars A and B, their B ÷ A ratios and the worked Stefan–Boltzmann ratio, with an
+  option to hold luminosity or temperature fixed while dragging.
+- **Star Samples:** the nearest and the brightest real stars, kind filters, a star card and Find a
+  star.
+- **Gaia Census:** a 1-in-10 sample of the stars within 100 pc, with distance and brightness limits
+  and the share of each kind.
+
+## Controls and ranges
+
+| Quantity | Range | Default |
+|---|---|---|
+| Movable star temperature | 2300–40 000 K (log scale) | 5772 K (the Sun) |
+| Movable star luminosity | 10⁻⁴–10⁶ L☉ (log scale) | 1 L☉ |
+| Radius screen, star B | same ranges | 2 × T☉ = 11 544 K, 1 L☉ |
+| Gaia Census distance limit | 5–100 pc | 100 pc |
+| Gaia Census brightness limit (apparent V, off by default) | 3–16 | 6 (naked eye) |
+
+Axes can show temperature, B − V, Gaia BP − RP or spectral type horizontally, and luminosity,
+M_V or M_G vertically; hot stars are always on the left and bright stars on top.
 
 ## Units and the Stefan–Boltzmann law
 
@@ -59,21 +83,24 @@ So:
   - Giants (G–M) and supergiants are given cooler temperatures than dwarfs of the same type, using
     approximate scales.
   - These curves are guides: real classes are broad bands, and the sim draws them as bands.
-- **Instability strip.** A band about 1000 K wide from about 7000–8000 K at 3 L☉ to 5000–6000 K at
+- **Instability strip.** A band about 1200–1400 K wide, from 6900–8300 K at 3 L☉ to 4800–6000 K at
   10⁵ L☉. It is where RR Lyrae, Cepheids and δ Scuti stars pulsate.
 
 ## Real stars
 
 ### Where the data come from
 
-The data are a snapshot taken on 2026-11-11. They are not live, because the Gaia archive cannot be
-queried from a web page.
+The data are a snapshot taken on 2026-11-11 (the `retrieved` field of each file in
+`src/common/model/data/`). They are not live, because the Gaia archive cannot be queried from a web
+page; `npm run fetch-data` rebuilds them (see
+[implementation-notes.md](./implementation-notes.md#data-pipeline-scriptscatalogfetch-catalogts)).
+Everything was fetched from the ESA Gaia archive, which also hosts Hipparcos and the GCNS.
 
 | Set | Source | Count |
 |---|---|---|
 | Nearest stars | Gaia Catalogue of Nearby Stars (GCNS) within 10 pc with good photometry, plus nearby stars Gaia saturates on (Sirius, α Centauri A and B, Procyon, …) from Hipparcos | 259 |
 | Brightest stars | Hipparcos stars with V < 3 | 172 |
-| On both lists | Sirius, α Cen A, α Cen B, Procyon, Altair, Vega, Fomalhaut, β Hyi | 8 |
+| On both lists | Sirius, α Cen A (Rigil Kentaurus), α Cen B (Toliman), Procyon, Altair, Vega, Fomalhaut, β Hyi | 8 |
 | Gaia census | A random 1 in 10 of the GCNS (100 pc) after photometric quality cuts | 44 311 |
 
 Names are IAU proper names where they exist, otherwise Bayer/Flamsteed or Gliese designations.
@@ -95,6 +122,8 @@ Names are IAU proper names where they exist, otherwise Bayer/Flamsteed or Gliese
     vertical columns. NAAP's data had the same binning.
 - **Distances.** Gaia DR3 parallaxes where good, otherwise Hipparcos (2007). A star counts as
   "nearest" only if its parallax is at least ten times its uncertainty.
+- **Overrides.** Three garbled or companion Hipparcos spectral types (Capella, Dubhe, Izar) are
+  replaced in the fetch script; the overrides are recorded in `namedStars.json`.
 
 ### Kind of star
 
@@ -104,8 +133,14 @@ Names are IAU proper names where they exist, otherwise Bayer/Flamsteed or Gliese
     luminous as a main-sequence star of its temperature. One Hipparcos entry calls a K dwarf a giant.
 - Otherwise the kind comes from the star's place on the diagram.
   - Gaia stars are classed by how many magnitudes they sit above the main sequence at their colour.
-    Up to 1.5 mag above is still a dwarf, because unresolved binaries and young stars sit that high.
+    Up to 1.5 mag above is still a dwarf, because unresolved binaries and young stars sit that high;
+    up to 3.5 mag above and bluer than BP − RP = 1.2 is a subgiant; more than 4 mag below is a white
+    dwarf; above that, M_G < −3 is a supergiant and the rest are giants.
   - No giant is fainter than M_G = 5.
+  - Hipparcos stars with no luminosity class are classed by L ÷ L_MS, their luminosity over that of
+    a main-sequence star of the same temperature: below 0.02 a white dwarf, below 4 (or M_V > 5.5) a
+    dwarf, below 20 and hotter than 4600 K a subgiant, above 3 × 10⁴ L☉ a supergiant, otherwise a
+    giant.
   - The star card says "from its place on the diagram" when the kind is inferred this way.
 - The census's white dwarfs are those with a GCNS white dwarf probability above 0.5. A few of them are
   white dwarf + M dwarf pairs and come out larger than a lone white dwarf.
@@ -114,13 +149,16 @@ Names are IAU proper names where they exist, otherwise Bayer/Flamsteed or Gliese
 
 | Question | What the sim shows |
 |---|---|
-| Hot and faint, cool and luminous (NAAP Q4–Q6) | Hot faint stars are tiny (white dwarfs ≈ 0.01 R☉); cool luminous stars are huge (Betelgeuse ≈ 600 R☉) |
-| Radius along the main sequence (Q7–Q8) | From ~0.1 R☉ (late M) to ~10 R☉ (O); mass rises with temperature too |
-| The nearest stars (Q11–Q12) | 235 of 259 are main-sequence dwarfs, mostly M; 18 are white dwarfs; no giants |
+| Hot and faint, cool and luminous (NAAP Q4–Q6) | Hot faint stars are tiny (census white dwarfs: median 0.012 R☉); cool luminous stars are huge (Betelgeuse ≈ 575 R☉ at 3600 K) |
+| Radius along the main sequence (Q7–Q8) | From 0.10 R☉ (M9.5 V) to 13 R☉ (O3 V) in the Mamajek table; mass rises with temperature too |
+| The nearest stars (Q11–Q12) | 235 of 259 are main-sequence dwarfs, mostly M; 18 are white dwarfs; 6 subgiants; no giants |
 | Bright vs near (Q13–Q14) | The brightest stars are mostly luminous (giants, supergiants, hot dwarfs) and far; only 8 are also among the nearest |
-| Volume vs brightness limit | Within 100 pc: ~93% dwarfs, ~7% white dwarfs, ~0.2% giants. Brighter than V = 6: about 25% giants and no white dwarfs |
+| Volume vs brightness limit | Census within 100 pc: 92.6% dwarfs, 6.9% white dwarfs, 0.3% subgiants, 0.2% giants. Its 232 stars brighter than V = 6: 25% giants and no white dwarfs |
 
-## Simplifications
+Counts in this table are for the 2026-11-11 snapshot; `tests/model/StarCatalog.test.ts` checks the
+census mix loosely so a refresh does not break it.
+
+## Simplifications and assumptions
 
 - Extinction and reddening are ignored.
 - Each star has a single temperature, luminosity and radius. Unresolved binaries are plotted as one
@@ -129,3 +167,19 @@ Names are IAU proper names where they exist, otherwise Bayer/Flamsteed or Gliese
 - The census is a 1-in-10 sample. Counts are multiplied by 10 to estimate the full catalogue.
 - Gaia cannot measure stars brighter than about G = 3, so the census lacks a few of the brightest
   nearby stars. The Star Samples screen takes those from Hipparcos.
+
+## References
+
+- E. Mamajek, [*A Modern Mean Dwarf Stellar Color and Effective Temperature Sequence*](https://www.pas.rochester.edu/~emamajek/EEM_dwarf_UBVIJHK_colors_Teff.txt),
+  version 2022.04.16; M. J. Pecaut & E. E. Mamajek (2013), ApJS 208, 9.
+- A. Bédard et al. (2020), ApJ 901, 93; [Montreal white dwarf cooling sequences](https://www.astro.umontreal.ca/~bergeron/CoolingModels/),
+  0.6 M☉ DA table.
+- Gaia Collaboration, R. L. Smart et al. (2021), *Gaia Early Data Release 3: The Gaia Catalogue of
+  Nearby Stars*, A&A 649, A6; Gaia DR3 parallaxes.
+- ESA (1997), *The Hipparcos Catalogue*; F. van Leeuwen (2007), *Hipparcos, the New Reduction*.
+- C. Babusiaux et al. (2018), A&A 616, A10 (BP/RP excess-factor cut).
+- T. Schmidt-Kaler (1982), in Landolt-Börnstein VI/2b (luminosity-class magnitudes).
+- IAU Working Group on Star Names (IAU-CSN); HYG database designations.
+- IAU 2015 Resolutions B2 and B3 (M_bol,☉ = 4.74, T☉ = 5772 K).
+- NAAP *HR Diagram Explorer* and student guide (`../Baseline/Astronomy/astroUNL/naap/hr/`).
+- Data acknowledgements: `CREDITS.md` in this repository.

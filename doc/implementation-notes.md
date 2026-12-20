@@ -1,4 +1,4 @@
-# Implementation Notes - HR Diagram
+# HR Diagram — Implementation Notes
 
 Developer-facing notes. The physics and the data are described in [model.md](./model.md).
 
@@ -37,12 +37,14 @@ src/common/view/
 
 No screen has a clock; `step(dt)` is empty everywhere.
 
-## Decisions
+## Key design decisions
 
 - **Snapshot, not API.** The Gaia TAP server sends no CORS header, the same situation as the NASA
   Exoplanet Archive in ExoplanetsDatabase. The fetch script takes the snapshot instead.
   - It stores only observables, column-oriented for the census.
   - The data files are statically imported, so Vite bundles them (about 1 MB raw).
+  - CDS (SIMBAD/VizieR) was down when the snapshot was built, so every query goes to the Gaia
+    archive, which also hosts Hipparcos and the GCNS.
 - **Derivation in the sim, not in the script.** One tested code path (`stellarPhysics.ts`) places
   every star, the guides and the cursor. That keeps the curves and the data consistent, and it makes
   the conversions visible to anyone reading the source.
@@ -52,16 +54,19 @@ No screen has a clock; `step(dt)` is empty everywhere.
   - `AxisQuantity.temperatureAt` inverts the dwarf relations.
   - `luminosityAt` inverts M_V or M_G at that temperature.
   - The round trip is exact because the forward and inverse maps use the same interpolators.
-- **Keyboard moves in view space.** `CursorStarNode` steps the marker 8 px (1.5 px with Shift) and
+- **Keyboard moves in view space.** `CursorStarNode` steps the marker 8 px (1.5 px with Shift,
+  `CURSOR_STAR` in `HRDiagramConstants.ts`) and
   converts back to (T, L). Arrow keys therefore always move the marker the way they point, whichever
   axes are shown.
 - **Custom ticks.** The temperature axis spans only 1.4 decades, so decade ticks would label nothing
   useful. `axisTicks.ts` lists round temperatures instead, letters for spectral types, and decades
   for luminosity.
-- **Point clouds on canvas.** 44 000 census stars are painted by `PointCloudNode`, one path per
+- **Point clouds on canvas.** 44 311 census stars are painted by `PointCloudNode`, one path per
   group. Picking uses the view positions cached at paint time.
 - **Layout regions never overlap.** Every view places its content through `placeInRegion`
   (PlanetaryConfigurations pattern). `tests/browser/layout.spec.ts` checks all screens in en/fr/es.
+- **Curves stay inside the tables.** `AxisQuantity.acceptsTemperature` keeps guide curves out of
+  temperatures the reference tables would only clamp, so a curve never runs flat along a table edge.
 - **Bare equation toggle links.** `src/preferences/hRDiagramQueryParameters.ts` declares
   `showEquations` with `type: "custom"` (`defaultValue: true`, `parse: (v) => v !== "false"`), so
   bare `?showEquations` links keep equations visible while `?showEquations=false` hides them.
@@ -92,7 +97,8 @@ No screen has a clock; `step(dt)` is empty everywhere.
    by HIP and Gaia source id.
 
 To refresh, run `npm run fetch-data`, check the printed summary, run `npm test`, and commit
-`src/common/model/data/`.
+`src/common/model/data/`. The Gaia archive answers HTTP 429 after many queries in a row; the script
+honours `Retry-After`, and `FETCH_CACHE_DIR=<dir>` caches responses for development reruns.
 
 ## Testing
 
@@ -107,8 +113,5 @@ To refresh, run `npm run fetch-data`, check the printed summary, run `npm test`,
     `CursorStarNode`, `SizeComparisonNode`, `StarCardNode`, and `StarPlotNode`.
 - `npm run test:browser` runs `tests/browser/layout.spec.ts`, checking region overlap in every
   screen and locale.
-- Node >= 26 is required (`devEngines`; `node` runs TypeScript scripts such as
-  `scripts/catalog/fetch-catalog.ts` directly). Fleet checks also cover Playwright fuzz
-  (`npm run test:fuzz`), headless and browser soaks (`npm run test:soak`), dependency boundaries
-  (`npm run check:architecture`, `npm run test:architecture`), and unused-code checks
-  (`npm run check:unused`).
+- `tests/model/stellarPhysics.test.ts` also checks the Stefan–Boltzmann scalings the Radius screen
+  teaches (×4 in L doubles R; ×2 in T quarters R) and the Sun's M_bol 4.74.
