@@ -80,6 +80,21 @@ export class ExploreScreenView extends ScreenView {
       {
         accessibleName: a11y.controls.cursorStarStringProperty,
         accessibleHelpText: a11y.controls.cursorStarHelpStringProperty,
+        describeKeyboardMove: () =>
+          StringUtils.fillIn(a11y.responses.starMovedPatternStringProperty.value, {
+            temperature: formatInteger(
+              Number(
+                model.star.temperatureProperty.value.toPrecision(
+                  EXPLORE_SCREEN_VIEW_SETTINGS.TEMPERATURE_TEXT_SIGNIFICANT_FIGURES,
+                ),
+              ),
+            ),
+            luminosity: formatValue(
+              model.star.luminosityProperty.value,
+              EXPLORE_SCREEN_VIEW_SETTINGS.LUMINOSITY_TEXT_DIGITS,
+            ),
+            radius: formatValue(model.star.radiusProperty.value, EXPLORE_SCREEN_VIEW_SETTINGS.RADIUS_TEXT_DIGITS),
+          }),
       },
     );
     // Pressing anywhere on the diagram moves the star there, and keeps dragging it.
@@ -191,6 +206,15 @@ export class ExploreScreenView extends ScreenView {
         [label(strings.quantities.absoluteMagnitudeStringProperty), readout(magnitudeTextProperty)],
         [label(strings.quantities.spectralTypeStringProperty), readout(spectralTextProperty)],
       ],
+      accessibleParagraph: new DerivedProperty(
+        [a11y.readoutsPatternStringProperty, model.star.radiusProperty, magnitudeTextProperty, spectralTextProperty],
+        (pattern, radius, magnitude, type) =>
+          StringUtils.fillIn(pattern, {
+            radius: formatValue(radius, EXPLORE_SCREEN_VIEW_SETTINGS.RADIUS_TEXT_DIGITS),
+            magnitude,
+            type,
+          }),
+      ),
     });
 
     const starPanel = new HRDiagramPanel(
@@ -261,7 +285,7 @@ export class ExploreScreenView extends ScreenView {
       listParent,
     ];
 
-    this.pdomPlayAreaNode.pdomOrder = [cursorStar, temperatureSlider, luminositySlider];
+    this.pdomPlayAreaNode.pdomOrder = [cursorStar, temperatureSlider, luminositySlider, readouts];
     this.pdomControlAreaNode.pdomOrder = [overlayCheckboxes, axisControls, resetAllButton];
   }
 }

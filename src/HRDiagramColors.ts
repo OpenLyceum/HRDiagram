@@ -210,27 +210,27 @@ const HRDiagramColors = {
     projector: "rgba(0,0,0,0.6)",
   }),
 
-  // Gaia Census distance bins, near (warm) to far (cool). One palette for both
-  // profiles: it is legible on the dark and the light chart.
+  // Gaia Census distance bins, near (warm) to far (cool). The projector palette is
+  // darker: each colour has a contrast above 3 : 1 on white (about 3 : 1 at the points' 0.6 opacity).
   distanceBin0ColorProperty: new ProfileColorProperty(HRDiagramNamespace, "distanceBin0", {
     default: "#ffd23f",
-    projector: "#ffd23f",
+    projector: "#6b4e00",
   }),
   distanceBin1ColorProperty: new ProfileColorProperty(HRDiagramNamespace, "distanceBin1", {
     default: "#ff9f43",
-    projector: "#ff9f43",
+    projector: "#9c3a00",
   }),
   distanceBin2ColorProperty: new ProfileColorProperty(HRDiagramNamespace, "distanceBin2", {
     default: "#ee5a6f",
-    projector: "#ee5a6f",
+    projector: "#b3003c",
   }),
   distanceBin3ColorProperty: new ProfileColorProperty(HRDiagramNamespace, "distanceBin3", {
     default: "#b45fd6",
-    projector: "#b45fd6",
+    projector: "#7b1fa2",
   }),
   distanceBin4ColorProperty: new ProfileColorProperty(HRDiagramNamespace, "distanceBin4", {
     default: "#5b8cff",
-    projector: "#5b8cff",
+    projector: "#0d47a1",
   }),
 
   /** Outline around star dots (screen icon and cursor-star disc). */

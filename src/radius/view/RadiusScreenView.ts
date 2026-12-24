@@ -114,6 +114,33 @@ export class RadiusScreenView extends ScreenView {
       label.layoutOptions = { xAlign: "left" };
       return label;
     };
+    // The table's cells are only drawn; each star's header carries its values for screen readers.
+    const starHeader = (
+      star: MovableStar,
+      letter: TReadOnlyProperty<string>,
+      name: TReadOnlyProperty<string>,
+    ): RichText => {
+      const node = header(letter);
+      node.accessibleParagraph = new DerivedProperty(
+        [
+          a11y.starDetailsPatternStringProperty,
+          name,
+          star.temperatureProperty,
+          star.luminosityProperty,
+          star.radiusProperty,
+        ],
+        (pattern, starName, temperature, luminosity, radius) =>
+          StringUtils.fillIn(pattern, {
+            star: starName,
+            temperature: formatInteger(
+              Number(temperature.toPrecision(RADIUS_SCREEN_VIEW_SETTINGS.KELVIN_SIGNIFICANT_FIGURES)),
+            ),
+            luminosity: formatValue(luminosity, RADIUS_SCREEN_VIEW_SETTINGS.SOLAR_L_DIGITS),
+            radius: formatValue(radius, RADIUS_SCREEN_VIEW_SETTINGS.SOLAR_R_DIGITS),
+          }),
+      );
+      return node;
+    };
     const table = new GridBox({
       xSpacing: RADIUS_SCREEN_VIEW_SETTINGS.TABLE_X_SPACING,
       ySpacing: RADIUS_SCREEN_VIEW_SETTINGS.TABLE_Y_SPACING,
@@ -121,8 +148,8 @@ export class RadiusScreenView extends ScreenView {
       rows: [
         [
           new Node(),
-          header(strings.starAStringProperty),
-          header(strings.starBStringProperty),
+          starHeader(model.starA, strings.starAStringProperty, strings.starALabelStringProperty),
+          starHeader(model.starB, strings.starBStringProperty, strings.starBLabelStringProperty),
           header(strings.ratioHeaderStringProperty),
         ],
         [
@@ -146,20 +173,26 @@ export class RadiusScreenView extends ScreenView {
       ],
     });
 
-    const equationProperty = new DerivedProperty(
-      [
-        strings.equationPatternStringProperty,
-        model.luminosityRatioProperty,
-        model.temperatureRatioProperty,
-        model.radiusRatioProperty,
+    const workedEquation = (equationPattern: TReadOnlyProperty<string>): TReadOnlyProperty<string> =>
+      new DerivedProperty(
+        [equationPattern, model.luminosityRatioProperty, model.temperatureRatioProperty, model.radiusRatioProperty],
+        (pattern, luminosity, temperature, radius) =>
+          StringUtils.fillIn(pattern, {
+            luminosity: formatValue(luminosity, RADIUS_SCREEN_VIEW_SETTINGS.EQUATION_DIGITS),
+            temperature: formatValue(temperature, RADIUS_SCREEN_VIEW_SETTINGS.EQUATION_DIGITS),
+            radius: formatValue(radius, RADIUS_SCREEN_VIEW_SETTINGS.EQUATION_RADIUS_DIGITS),
+          }),
+      );
+    const equations = new VBox({
+      spacing: RADIUS_SCREEN_VIEW_SETTINGS.EQUATION_BLOCK_SPACING,
+      align: "left",
+      visibleProperty: preferences.showEquationsProperty,
+      accessibleParagraph: workedEquation(a11y.equationPatternStringProperty),
+      children: [
+        text(strings.ruleStringProperty, FONTS.READOUT, PANEL_CONTENT_WIDTH),
+        text(workedEquation(strings.equationPatternStringProperty), FONTS.READOUT, PANEL_CONTENT_WIDTH),
       ],
-      (pattern, luminosity, temperature, radius) =>
-        StringUtils.fillIn(pattern, {
-          luminosity: formatValue(luminosity, RADIUS_SCREEN_VIEW_SETTINGS.EQUATION_DIGITS),
-          temperature: formatValue(temperature, RADIUS_SCREEN_VIEW_SETTINGS.EQUATION_DIGITS),
-          radius: formatValue(radius, RADIUS_SCREEN_VIEW_SETTINGS.EQUATION_RADIUS_DIGITS),
-        }),
-    );
+    });
 
     const comparePanel = new HRDiagramPanel(
       new VBox({
@@ -172,15 +205,7 @@ export class RadiusScreenView extends ScreenView {
             maxWidth: PANEL_CONTENT_WIDTH,
           }),
           table,
-          new VBox({
-            spacing: RADIUS_SCREEN_VIEW_SETTINGS.EQUATION_BLOCK_SPACING,
-            align: "left",
-            visibleProperty: preferences.showEquationsProperty,
-            children: [
-              text(strings.ruleStringProperty, FONTS.READOUT, PANEL_CONTENT_WIDTH),
-              text(equationProperty, FONTS.READOUT, PANEL_CONTENT_WIDTH),
-            ],
-          }),
+          equations,
           new HSeparator({ stroke: HRDiagramColors.panelBorderColorProperty }),
           new SizeComparisonNode(
             {
@@ -261,7 +286,7 @@ export class RadiusScreenView extends ScreenView {
       placeInRegion(resetAllButton, layout.footer, { xAlign: "right", yAlign: "bottom" }),
     ];
 
-    this.pdomPlayAreaNode.pdomOrder = [cursorA, cursorB];
+    this.pdomPlayAreaNode.pdomOrder = [cursorA, cursorB, table, equations];
     this.pdomControlAreaNode.pdomOrder = [constraintGroup, overlayCheckboxes, resetAllButton];
 
     const ratioUtterance = new Utterance();

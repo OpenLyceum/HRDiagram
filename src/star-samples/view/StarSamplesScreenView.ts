@@ -225,6 +225,7 @@ export class StarSamplesScreenView extends ScreenView {
       listParent,
       { ...HR_DIAGRAM_COMBO_BOX_OPTIONS, accessibleName: strings.findStarStringProperty, listPosition: "above" },
     );
+    const starCard = new StarCardNode(model.selectedStarProperty, PANEL_CONTENT_WIDTH);
     const cardPanel = new HRDiagramPanel(
       new VBox({
         spacing: STAR_SAMPLES_SCREEN_VIEW_SETTINGS.CARD_PANEL_SPACING,
@@ -237,7 +238,7 @@ export class StarSamplesScreenView extends ScreenView {
               findComboBox,
             ],
           }),
-          new StarCardNode(model.selectedStarProperty, PANEL_CONTENT_WIDTH),
+          starCard,
         ],
       }),
       { minWidth: PANEL_CONTENT_WIDTH + PANEL.MIN_WIDTH_INSET },
@@ -246,11 +247,23 @@ export class StarSamplesScreenView extends ScreenView {
     // ── Guides and axes, under the diagram ────────────────────────────────────
     const overlayCheckboxes = new OverlayCheckboxGroup(model.settings, 2);
     const axisControls = new AxisControlsNode(model.settings, listParent);
+    const completenessNote = textNode(
+      strings.completenessNoteStringProperty,
+      CHART.WIDTH + STAR_SAMPLES_SCREEN_VIEW_SETTINGS.NOTE_EXTRA_WIDTH,
+      FONTS.SMALL,
+    );
+    completenessNote.accessibleParagraph = strings.completenessNoteStringProperty;
     const strip = new HRDiagramPanel(
-      new HBox({
-        spacing: STAR_SAMPLES_SCREEN_VIEW_SETTINGS.STRIP_SPACING,
-        align: "center",
-        children: [overlayCheckboxes, axisControls],
+      new VBox({
+        spacing: STAR_SAMPLES_SCREEN_VIEW_SETTINGS.STRIP_NOTE_SPACING,
+        children: [
+          new HBox({
+            spacing: STAR_SAMPLES_SCREEN_VIEW_SETTINGS.STRIP_SPACING,
+            align: "center",
+            children: [overlayCheckboxes, axisControls],
+          }),
+          completenessNote,
+        ],
       }),
     );
 
@@ -279,8 +292,8 @@ export class StarSamplesScreenView extends ScreenView {
       listParent,
     ];
 
-    this.pdomPlayAreaNode.pdomOrder = [starPlot, sampleGroup, ...categoryCheckboxes, findComboBox];
-    this.pdomControlAreaNode.pdomOrder = [overlayCheckboxes, axisControls, resetAllButton];
+    this.pdomPlayAreaNode.pdomOrder = [starPlot, sampleGroup, ...categoryCheckboxes, findComboBox, starCard];
+    this.pdomControlAreaNode.pdomOrder = [completenessNote, overlayCheckboxes, axisControls, resetAllButton];
 
     const selectionUtterance = new Utterance();
     model.selectedStarProperty.lazyLink((star) => {

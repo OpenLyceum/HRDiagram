@@ -24,6 +24,8 @@ export type CursorStarNodeOptions = NodeOptions & {
   label?: TReadOnlyProperty<string> | string | null;
   /** Restricts a requested (T, L) before it is applied. */
   constrain?: (temperature: number, luminosity: number) => { temperature: number; luminosity: number };
+  /** What a screen reader hears when a keyboard move ends. */
+  describeKeyboardMove?: () => string;
 };
 
 export class CursorStarNode extends Node {
@@ -37,10 +39,13 @@ export class CursorStarNode extends Node {
     setTemperatureLuminosity: (temperature: number, luminosity: number) => void,
     providedOptions?: CursorStarNodeOptions,
   ) {
-    const { label, constrain, ...nodeOptions } = providedOptions ?? {};
+    const { label, constrain, describeKeyboardMove, ...nodeOptions } = providedOptions ?? {};
     super({
       cursor: "pointer",
       tagName: "div",
+      // Arrow keys must reach the star, and a div needs a role before a screen reader will read its name.
+      ariaRole: "application",
+      accessibleNameBehavior: (_node, options, name) => ({ ...options, ariaLabel: name }),
       focusable: true,
       focusHighlight: Shape.circle(0, 0, CURSOR_STAR.RING_RADIUS + CURSOR_STAR.CROSS_LENGTH + 4),
       ...nodeOptions,
@@ -105,6 +110,11 @@ export class CursorStarNode extends Node {
           this.moveToViewPoint(
             chart.viewPositionOf(temperatureProperty.value, luminosityProperty.value).plus(listener.modelDelta),
           );
+        },
+        end: () => {
+          if (describeKeyboardMove) {
+            this.addAccessibleContextResponse(describeKeyboardMove());
+          }
         },
       },
     });

@@ -7,9 +7,10 @@ import { POINT_CLOUD_NODE_SETTINGS } from "../../HRDiagramConstants.js";
  * ExoplanetsDatabase's PointCloudNode; adds per-group radius and alpha, and picking.
  */
 
+import type { TReadOnlyProperty } from "scenerystack/axon";
 import type { ChartTransform } from "scenerystack/bamboo";
 import { Bounds2 } from "scenerystack/dot";
-import { CanvasNode } from "scenerystack/scenery";
+import { CanvasNode, type Color } from "scenerystack/scenery";
 import { POINT_CLOUD } from "../../HRDiagramConstants.js";
 
 /** Group index that is never drawn. */
@@ -38,6 +39,8 @@ export type PointStyle = {
   readonly stroke?: () => string;
   /** Marker shape (circle by default), so colour is never the only cue. */
   readonly shape?: MarkerShape;
+  /** The colours that css() and stroke() read, for owners that must repaint when they change. */
+  readonly colorProperties?: readonly TReadOnlyProperty<Color>[];
 };
 
 export type MarkerShape = "circle" | "diamond" | "square";

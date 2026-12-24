@@ -33,6 +33,7 @@ export const SAMPLE_STYLES: PointStyle[] = [
     alpha: STAR_SAMPLE_MARKERS.ALPHA,
     stroke: () => HRDiagramColors.starMarkerOutlineColorProperty.value.toCSS(),
     shape: "circle",
+    colorProperties: [HRDiagramColors.nearestStarColorProperty, HRDiagramColors.starMarkerOutlineColorProperty],
   },
   {
     css: () => HRDiagramColors.brightestStarColorProperty.value.toCSS(),
@@ -40,6 +41,7 @@ export const SAMPLE_STYLES: PointStyle[] = [
     alpha: STAR_SAMPLE_MARKERS.ALPHA,
     stroke: () => HRDiagramColors.starMarkerOutlineColorProperty.value.toCSS(),
     shape: "diamond",
+    colorProperties: [HRDiagramColors.brightestStarColorProperty, HRDiagramColors.starMarkerOutlineColorProperty],
   },
   {
     css: () => HRDiagramColors.bothStarColorProperty.value.toCSS(),
@@ -47,6 +49,7 @@ export const SAMPLE_STYLES: PointStyle[] = [
     alpha: STAR_SAMPLE_MARKERS.BOTH_ALPHA,
     stroke: () => HRDiagramColors.starMarkerOutlineColorProperty.value.toCSS(),
     shape: "square",
+    colorProperties: [HRDiagramColors.bothStarColorProperty, HRDiagramColors.starMarkerOutlineColorProperty],
   },
 ];
 
@@ -63,8 +66,11 @@ export class StarPlotNode extends Node {
     const strings = StringManager.getInstance().getStarSamplesA11yStrings().controls;
     super({
       tagName: "div",
+      // Arrow keys must reach the plot, and a div needs a role before a screen reader will read its name.
+      ariaRole: "application",
       focusable: true,
       accessibleName: strings.starsStringProperty,
+      accessibleNameBehavior: (_node, nodeOptions, name) => ({ ...nodeOptions, ariaLabel: name }),
       accessibleHelpText: strings.starsHelpStringProperty,
     });
 
@@ -135,9 +141,9 @@ export class StarPlotNode extends Node {
     };
     Multilink.multilink([visibleStarsProperty, selectedStarProperty], redraw);
     chart.chartTransform.changedEmitter.addListener(redraw);
-    HRDiagramColors.nearestStarColorProperty.lazyLink(() => cloud.repaint());
-    HRDiagramColors.brightestStarColorProperty.lazyLink(() => cloud.repaint());
-    HRDiagramColors.bothStarColorProperty.lazyLink(() => cloud.repaint());
+    for (const property of new Set(SAMPLE_STYLES.flatMap((style) => style.colorProperties ?? []))) {
+      property.lazyLink(() => cloud.repaint());
+    }
 
     const starAt = (viewX: number, viewY: number): Star | null => {
       const index = cloud.nearest(viewX, viewY, PICK_DISTANCE);

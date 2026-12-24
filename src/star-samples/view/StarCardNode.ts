@@ -4,13 +4,14 @@ import { STAR_CARD_NODE_SETTINGS } from "../../HRDiagramConstants.js";
  *
  * The selected star's properties: name and designation, distance, apparent and absolute magnitude,
  * spectral type, temperature, luminosity, radius, kind, and which catalogue the photometry comes from.
- * Shows a hint when no star is selected.
+ * Shows a hint when no star is selected. The same values are given to screen readers as a paragraph.
  */
 
 import type { Property, TReadOnlyProperty } from "scenerystack/axon";
 import { StringUtils } from "scenerystack/phetcommon";
 import { GridBox, type Node, RichText, Text, VBox } from "scenerystack/scenery";
 import type { Star } from "../../common/model/StarCatalog.js";
+import { formatSpectralCode } from "../../common/model/spectralTypes.js";
 import { formatFixed, formatInteger, formatValue } from "../../common/view/format.js";
 import HRDiagramColors from "../../HRDiagramColors.js";
 import { FONTS, STAR_CARD } from "../../HRDiagramConstants.js";
@@ -30,65 +31,63 @@ export class StarCardNode extends VBox {
       maxWidth: width,
     });
 
+    const a11y = StringManager.getInstance().getStarSamplesA11yStrings();
+
+    // Values shared by the drawn card and its accessible paragraph.
+    const parsecs = (star: Star): string =>
+      formatValue(star.distance, STAR_CARD_NODE_SETTINGS.DISTANCE_FORMAT_VALUE_DIGITS);
+    const lightYears = (star: Star): string =>
+      formatValue(star.distance * STAR_CARD.LIGHT_YEARS_PER_PARSEC, STAR_CARD_NODE_SETTINGS.ROWS_DIGITS);
+    const magnitude = (value: number): string => formatFixed(value, STAR_CARD_NODE_SETTINGS.ROWS_DECIMALS);
+    const spectralType = (star: Star): string => {
+      if (star.spectralType === null) {
+        return strings.notCataloguedStringProperty.value;
+      }
+      return star.spectralTypeOverruled
+        ? StringUtils.fillIn(strings.overruledTypePatternStringProperty.value, {
+            type: star.spectralType,
+            colorType: formatSpectralCode(star.spectralCode),
+          })
+        : star.spectralType;
+    };
+    const kelvins = (star: Star): string =>
+      formatInteger(Number(star.temperature.toPrecision(STAR_CARD_NODE_SETTINGS.ROWS_SIGNIFICANT_FIGURES)));
+    const luminosity = (star: Star): string =>
+      formatValue(star.luminosity, STAR_CARD_NODE_SETTINGS.LUMINOSITY_FORMAT_VALUE_DIGITS);
+    const radius = (star: Star): string => formatValue(star.radius, STAR_CARD_NODE_SETTINGS.RADIUS_FORMAT_VALUE_DIGITS);
+    const kindOf = (star: Star): string => {
+      const kind = categoryNames[`${star.category.key}StringProperty`].value;
+      return star.categoryInferred ? StringUtils.fillIn(strings.inferredPatternStringProperty.value, { kind }) : kind;
+    };
+    const dataSource = (star: Star): string =>
+      (star.photometry === "gaia" ? strings.gaiaStringProperty : strings.hipparcosStringProperty).value;
+
     type Row = { label: TReadOnlyProperty<string>; value: (star: Star) => string };
     const rows: Row[] = [
       {
         label: strings.distanceStringProperty,
         value: (star) =>
-          StringUtils.fillIn(strings.distancePatternStringProperty.value, {
-            pc: formatValue(star.distance, STAR_CARD_NODE_SETTINGS.DISTANCE_FORMAT_VALUE_DIGITS),
-            ly: formatValue(star.distance * STAR_CARD.LIGHT_YEARS_PER_PARSEC, STAR_CARD_NODE_SETTINGS.ROWS_DIGITS),
-          }),
+          StringUtils.fillIn(strings.distancePatternStringProperty.value, { pc: parsecs(star), ly: lightYears(star) }),
       },
-      {
-        label: strings.apparentMagnitudeStringProperty,
-        value: (star) => formatFixed(star.apparentV, STAR_CARD_NODE_SETTINGS.ROWS_DECIMALS),
-      },
-      {
-        label: strings.absoluteMagnitudeStringProperty,
-        value: (star) => formatFixed(star.absoluteV, STAR_CARD_NODE_SETTINGS.ROWS_DECIMALS),
-      },
-      {
-        label: strings.spectralTypeStringProperty,
-        value: (star) => star.spectralType ?? strings.notCataloguedStringProperty.value,
-      },
+      { label: strings.apparentMagnitudeStringProperty, value: (star) => magnitude(star.apparentV) },
+      { label: strings.absoluteMagnitudeStringProperty, value: (star) => magnitude(star.absoluteV) },
+      { label: strings.spectralTypeStringProperty, value: spectralType },
       {
         label: common.quantities.temperatureStringProperty,
-        value: (star) =>
-          StringUtils.fillIn(common.units.kelvinPatternStringProperty.value, {
-            value: formatInteger(
-              Number(star.temperature.toPrecision(STAR_CARD_NODE_SETTINGS.ROWS_SIGNIFICANT_FIGURES)),
-            ),
-          }),
+        value: (star) => StringUtils.fillIn(common.units.kelvinPatternStringProperty.value, { value: kelvins(star) }),
       },
       {
         label: common.quantities.luminosityStringProperty,
         value: (star) =>
-          StringUtils.fillIn(common.units.solarLuminosityPatternStringProperty.value, {
-            value: formatValue(star.luminosity, STAR_CARD_NODE_SETTINGS.LUMINOSITY_FORMAT_VALUE_DIGITS),
-          }),
+          StringUtils.fillIn(common.units.solarLuminosityPatternStringProperty.value, { value: luminosity(star) }),
       },
       {
         label: common.quantities.radiusStringProperty,
         value: (star) =>
-          StringUtils.fillIn(common.units.solarRadiusPatternStringProperty.value, {
-            value: formatValue(star.radius, STAR_CARD_NODE_SETTINGS.RADIUS_FORMAT_VALUE_DIGITS),
-          }),
+          StringUtils.fillIn(common.units.solarRadiusPatternStringProperty.value, { value: radius(star) }),
       },
-      {
-        label: strings.kindStringProperty,
-        value: (star) => {
-          const kind = categoryNames[`${star.category.key}StringProperty`]?.value ?? "";
-          return star.categoryInferred
-            ? StringUtils.fillIn(strings.inferredPatternStringProperty.value, { kind })
-            : kind;
-        },
-      },
-      {
-        label: strings.dataStringProperty,
-        value: (star) =>
-          (star.photometry === "gaia" ? strings.gaiaStringProperty : strings.hipparcosStringProperty).value,
-      },
+      { label: strings.kindStringProperty, value: kindOf },
+      { label: strings.dataStringProperty, value: dataSource },
     ];
     const valueNodes = rows.map(
       () =>
@@ -118,6 +117,7 @@ export class StarCardNode extends VBox {
       const star = selectedStarProperty.value;
       if (star === null) {
         this.children = [hint];
+        this.accessibleParagraph = null;
         return;
       }
       title.string = star.name;
@@ -126,13 +126,28 @@ export class StarCardNode extends VBox {
         (valueNodes[i] as RichText).string = row.value(star);
       });
       this.children = subtitle.string === "" ? [title, grid] : [title, subtitle, grid];
+      this.accessibleParagraph = StringUtils.fillIn(a11y.cardPatternStringProperty.value, {
+        name: star.name,
+        pc: parsecs(star),
+        ly: lightYears(star),
+        apparentMagnitude: magnitude(star.apparentV),
+        absoluteMagnitude: magnitude(star.absoluteV),
+        type: spectralType(star),
+        temperature: kelvins(star),
+        luminosity: luminosity(star),
+        radius: radius(star),
+        kind: kindOf(star),
+        data: dataSource(star),
+      });
     };
     selectedStarProperty.link(update);
     // Values are built from string values, so rebuild them when the locale changes.
     for (const property of [
       strings.distancePatternStringProperty,
       strings.notCataloguedStringProperty,
+      strings.overruledTypePatternStringProperty,
       strings.inferredPatternStringProperty,
+      a11y.cardPatternStringProperty,
       common.units.kelvinPatternStringProperty,
     ]) {
       property.lazyLink(update);

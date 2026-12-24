@@ -57,7 +57,7 @@ const CATEGORY_COLORS = new Map([
   [StarCategory.WHITE_DWARF, HRDiagramColors.whiteDwarfColorProperty],
 ]);
 
-/** Distance-bin colours, near (warm) to far (cool); legible on dark and light charts. */
+/** Distance-bin colours, near (warm) to far (cool); legible in both colour profiles. */
 const DISTANCE_COLORS = [
   HRDiagramColors.distanceBin0ColorProperty,
   HRDiagramColors.distanceBin1ColorProperty,
@@ -156,7 +156,7 @@ export class GaiaCensusScreenView extends ScreenView {
     });
     computePositions();
     Multilink.multilink([model.selectionProperty, model.colorByProperty], redraw);
-    for (const color of CATEGORY_COLORS.values()) {
+    for (const color of [...CATEGORY_COLORS.values(), ...DISTANCE_COLORS]) {
       color.lazyLink(() => cloud.repaint());
     }
 
@@ -270,13 +270,22 @@ export class GaiaCensusScreenView extends ScreenView {
       const shareProperty = new DerivedProperty([model.selectionProperty], (selection) =>
         selection.count === 0 ? 0 : (selection.countsByCategory.get(category) ?? 0) / selection.count,
       );
+      const percentText = (fraction: number): string =>
+        formatFixed(100 * fraction, fraction < 0.01 && fraction > 0 ? 2 : 1);
       const percentProperty = new DerivedProperty(
         [strings.percentPatternStringProperty, shareProperty],
-        (pattern, fraction) =>
-          StringUtils.fillIn(pattern, { value: formatFixed(100 * fraction, fraction < 0.01 && fraction > 0 ? 2 : 1) }),
+        (pattern, fraction) => StringUtils.fillIn(pattern, { value: percentText(fraction) }),
       );
       const countProperty = new DerivedProperty([model.selectionProperty], (selection) =>
         formatInteger(selection.countsByCategory.get(category) ?? 0),
+      );
+      const nameProperty = categoryNames[`${category.key}StringProperty`];
+      const nameNode = textNode(nameProperty, GAIA_CENSUS_SCREEN_VIEW_SETTINGS.ROWS_MAX_WIDTH, FONTS.SMALL);
+      // The cells are only drawn; the name carries the whole row for screen readers.
+      nameNode.accessibleParagraph = new DerivedProperty(
+        [a11y.kindRowPatternStringProperty, nameProperty, countProperty, shareProperty],
+        (pattern, kind, count, fraction) =>
+          StringUtils.fillIn(pattern, { kind, count, percent: percentText(fraction) }),
       );
       const bar = new Rectangle(0, 0, 1, GAIA.BAR_HEIGHT, { fill: CATEGORY_COLORS.get(category) ?? "white" });
       shareProperty.link((fraction) => {
@@ -284,11 +293,7 @@ export class GaiaCensusScreenView extends ScreenView {
       });
       return [
         new Circle(GAIA.CATEGORY_SWATCH_RADIUS, { fill: CATEGORY_COLORS.get(category) ?? "white" }),
-        textNode(
-          categoryNames[`${category.key}StringProperty`],
-          GAIA_CENSUS_SCREEN_VIEW_SETTINGS.ROWS_MAX_WIDTH,
-          FONTS.SMALL,
-        ),
+        nameNode,
         textNode(countProperty, GAIA_CENSUS_SCREEN_VIEW_SETTINGS.COUNT_COLUMN_MAX_WIDTH, FONTS.SMALL),
         textNode(percentProperty, GAIA_CENSUS_SCREEN_VIEW_SETTINGS.PERCENT_COLUMN_MAX_WIDTH, FONTS.SMALL),
         new Node({
@@ -309,14 +314,18 @@ export class GaiaCensusScreenView extends ScreenView {
       [strings.standsForPatternStringProperty, model.selectionProperty],
       (pattern, s) => StringUtils.fillIn(pattern, { count: formatInteger(s.count / census.sampleFraction) }),
     );
+    const plottedNode = textNode(plottedTextProperty);
+    plottedNode.accessibleParagraph = plottedTextProperty;
+    const standsForNode = textNode(standsForTextProperty, PANEL_CONTENT_WIDTH, FONTS.SMALL);
+    standsForNode.accessibleParagraph = standsForTextProperty;
     const kindsPanel = new HRDiagramPanel(
       new VBox({
         spacing: GAIA_CENSUS_SCREEN_VIEW_SETTINGS.KINDS_PANEL_SPACING,
         align: "left",
         children: [
           textNode(strings.kindsTitleStringProperty, PANEL_CONTENT_WIDTH, FONTS.TITLE),
-          textNode(plottedTextProperty),
-          textNode(standsForTextProperty, PANEL_CONTENT_WIDTH, FONTS.SMALL),
+          plottedNode,
+          standsForNode,
           new GridBox({
             xSpacing: GAIA_CENSUS_SCREEN_VIEW_SETTINGS.KINDS_PANEL_X_SPACING,
             ySpacing: GAIA_CENSUS_SCREEN_VIEW_SETTINGS.KINDS_PANEL_Y_SPACING,
@@ -424,7 +433,7 @@ export class GaiaCensusScreenView extends ScreenView {
       listParent,
     ];
 
-    this.pdomPlayAreaNode.pdomOrder = [distanceSlider, brightnessCheckbox, brightnessSlider, colorByGroup];
+    this.pdomPlayAreaNode.pdomOrder = [distanceSlider, brightnessCheckbox, brightnessSlider, kindsPanel, colorByGroup];
     this.pdomControlAreaNode.pdomOrder = [overlayCheckboxes, axisControls, resetAllButton];
   }
 }

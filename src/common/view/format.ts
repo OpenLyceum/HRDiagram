@@ -38,8 +38,8 @@ export const formatInteger = (value: number): string =>
   Number.isFinite(value) ? group(toFixed(roundSymmetric(value), 0)).replace("-", "−") : "—";
 
 /**
- * A value to `digits` significant figures: plain decimals between 10⁻³ and 10⁵ (grouped above 9999),
- * otherwise m × 10ⁿ.
+ * A value to `digits` significant figures, trailing zeros included: plain decimals between 10⁻³ and 10⁵
+ * (grouped above 9999), otherwise m × 10ⁿ. The value is rounded first, so 999 999 is 1.00 × 10⁶.
  */
 export const formatValue = (value: number, digits: number = FORMAT_SETTINGS.DEFAULT_DIGITS): string => {
   if (!Number.isFinite(value)) {
@@ -48,18 +48,14 @@ export const formatValue = (value: number, digits: number = FORMAT_SETTINGS.DEFA
   if (value === 0) {
     return "0";
   }
-  const magnitude = Math.abs(value);
-  if (magnitude < 1e-3 || magnitude >= 1e5) {
-    const exponent = Math.floor(Math.log10(magnitude));
-    const mantissa = Number((value / 10 ** exponent).toPrecision(Math.max(1, digits - 1)));
-    return `${String(mantissa).replace("-", "−")} × 10${superscript(exponent)}`;
+  const [mantissa = "", exponentText = "0"] = value.toExponential(digits - 1).split("e");
+  const exponent = Number(exponentText);
+  if (exponent < -3 || exponent >= 5) {
+    return `${mantissa.replace("-", "−")} × 10${superscript(exponent)}`;
   }
-  const rounded = Number(value.toPrecision(digits));
-  if (magnitude >= 10 ** (digits - 1)) {
-    return formatInteger(rounded);
-  }
-  const decimals = Math.max(0, digits - 1 - Math.floor(Math.log10(magnitude)));
-  return toFixed(rounded, decimals).replace("-", "−");
+  const rounded = Number(`${mantissa}e${exponentText}`);
+  const decimals = digits - 1 - exponent;
+  return decimals <= 0 ? formatInteger(rounded) : toFixed(rounded, decimals).replace("-", "−");
 };
 
 /** A decade label: 0.01, 0.1, 1, 10, 100, 1000, then 10⁴, 10⁻³, … */

@@ -1,7 +1,8 @@
 /**
  * MarkerIconNode.ts
  *
- * A legend swatch drawn exactly like a point-cloud marker (same shape, colour and outline).
+ * A legend swatch drawn exactly like a point-cloud marker (same shape, colour and outline),
+ * repainted when one of its colours changes (projector mode).
  */
 
 import { Bounds2 } from "scenerystack/dot";
@@ -16,7 +17,17 @@ export class MarkerIconNode extends CanvasNode {
     const size = 2 * style.radius * POINT_CLOUD.ICON_PAD_FACTOR + POINT_CLOUD.ICON_PAD;
     super({ canvasBounds: new Bounds2(0, 0, size, size) });
     this.style = style;
-    this.invalidatePaint();
+    const repaint = (): void => this.invalidatePaint();
+    const colorProperties = style.colorProperties ?? [];
+    for (const property of colorProperties) {
+      property.lazyLink(repaint);
+    }
+    this.disposeEmitter.addListener(() => {
+      for (const property of colorProperties) {
+        property.unlink(repaint);
+      }
+    });
+    repaint();
   }
 
   public override paintCanvas(context: CanvasRenderingContext2D): void {

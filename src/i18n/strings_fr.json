@@ -83,7 +83,7 @@
     "ratioHeader": "B ÷ A",
     "ratioPattern": "× {{value}}",
     "rule": "R ∝ √L ÷ T²",
-    "equationPattern": "R<sub>B</sub> ÷ R<sub>A</sub> = √{{luminosity}} ÷ {{temperature}}² = {{radius}}",
+    "equationPattern": "R<sub>B</sub> ÷ R<sub>A</sub> = √({{luminosity}}) ÷ {{temperature}}² = {{radius}}",
     "constraintTitle": "Quand une étoile bouge",
     "free": "Déplacement libre",
     "holdLuminosity": "Garder sa luminosité (déplacement horizontal)",
@@ -111,11 +111,13 @@
     "absoluteMagnitude": "Magnitude absolue M<sub>V</sub>",
     "spectralType": "Type spectral",
     "notCatalogued": "non catalogué",
+    "overruledTypePattern": "{{type}} (la couleur suggère {{colorType}})",
     "kind": "Type",
     "inferredPattern": "{{kind}} (d'après sa place sur le diagramme)",
     "data": "Données",
     "gaia": "Gaia DR3",
-    "hipparcos": "Hipparcos"
+    "hipparcos": "Hipparcos",
+    "completenessNote": "La liste des plus proches est incomplète : il manque des compagnons serrés comme Sirius B et d'autres étoiles mal mesurées."
   },
   "gaiaCensus": {
     "selectionTitle": "Quelles étoiles ?",
@@ -149,8 +151,10 @@
         "luminosityValuePattern": "{{value}} fois le Soleil"
       },
       "responses": {
-        "radiusUpdatedPattern": "Le rayon vaut {{radius}} fois celui du Soleil."
-      }
+        "radiusUpdatedPattern": "Le rayon vaut {{radius}} fois celui du Soleil.",
+        "starMovedPattern": "{{temperature}} kelvins, {{luminosity}} fois la luminosité du Soleil, {{radius}} fois son rayon."
+      },
+      "readoutsPattern": "Rayon : {{radius}} fois celui du Soleil. Magnitude absolue : {{magnitude}}. Type spectral : {{type}}."
     },
     "radius": {
       "screenSummary": {
@@ -158,15 +162,17 @@
         "controlArea": "La zone de contrôle compare les températures, luminosités et rayons des deux étoiles, les montre à l'échelle et permet de garder fixe la luminosité ou la température d'une étoile pendant qu'elle bouge.",
         "interactionHint": "Gardez la luminosité fixe et rendez l'étoile B plus chaude : son rayon diminue."
       },
-      "currentDetailsPattern": "L'étoile B est {{temperature}} fois plus chaude que l'étoile A, {{luminosity}} fois plus lumineuse et {{radius}} fois plus grande.",
+      "currentDetailsPattern": "La température de l'étoile B vaut {{temperature}} fois celle de l'étoile A, sa luminosité {{luminosity}} fois et son rayon {{radius}} fois.",
       "controls": {
         "starA": "Étoile A",
         "starB": "Étoile B",
         "starHelp": "Les flèches déplacent l'étoile sur le diagramme. Maintenez Maj pour de petits pas."
       },
       "responses": {
-        "ratioUpdatedPattern": "L'étoile B est {{radius}} fois plus grande que l'étoile A."
-      }
+        "ratioUpdatedPattern": "Le rayon de l'étoile B vaut {{radius}} fois celui de l'étoile A."
+      },
+      "starDetailsPattern": "{{star}} : {{temperature}} kelvins, {{luminosity}} fois la luminosité du Soleil, {{radius}} fois son rayon.",
+      "equationPattern": "Le rayon de B divisé par le rayon de A est égal à la racine carrée de {{luminosity}}, divisée par {{temperature}} au carré, soit {{radius}}."
     },
     "starSamples": {
       "screenSummary": {
@@ -178,12 +184,13 @@
       "noneSelected": "aucune",
       "controls": {
         "stars": "Étoiles sur le diagramme",
-        "starsHelp": "Les flèches gauche et droite choisissent l'étoile suivante, plus froide ou plus chaude.",
+        "starsHelp": "La flèche gauche choisit l'étoile suivante plus chaude, la flèche droite l'étoile suivante plus froide. Échap efface la sélection.",
         "selectedPattern": "{{name}} : {{temperature}} kelvins, {{luminosity}} fois la luminosité du Soleil, {{radius}} fois son rayon."
       },
       "responses": {
         "selectionCleared": "Sélection d'étoile effacée."
-      }
+      },
+      "cardPattern": "{{name}}. Distance : {{pc}} parsecs, ou {{ly}} années-lumière. Magnitude apparente : {{apparentMagnitude}}. Magnitude absolue : {{absoluteMagnitude}}. Type spectral : {{type}}. Température : {{temperature}} kelvins. Luminosité : {{luminosity}} fois celle du Soleil. Rayon : {{radius}} fois celui du Soleil. Type : {{kind}}. Données : {{data}}."
     },
     "gaiaCensus": {
       "screenSummary": {
@@ -199,7 +206,8 @@
       "responses": {
         "brightnessLimitEnabled": "Limite de brillance activée.",
         "brightnessLimitDisabled": "Limite de brillance désactivée."
-      }
+      },
+      "kindRowPattern": "{{kind}} : {{count}} étoiles, {{percent}} pour cent."
     }
   },
   "preferences": {

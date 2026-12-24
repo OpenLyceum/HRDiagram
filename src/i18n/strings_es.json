@@ -83,7 +83,7 @@
     "ratioHeader": "B ÷ A",
     "ratioPattern": "× {{value}}",
     "rule": "R ∝ √L ÷ T²",
-    "equationPattern": "R<sub>B</sub> ÷ R<sub>A</sub> = √{{luminosity}} ÷ {{temperature}}² = {{radius}}",
+    "equationPattern": "R<sub>B</sub> ÷ R<sub>A</sub> = √({{luminosity}}) ÷ {{temperature}}² = {{radius}}",
     "constraintTitle": "Cuando una estrella se mueve",
     "free": "Mover libremente",
     "holdLuminosity": "Mantener su luminosidad (mover en horizontal)",
@@ -111,11 +111,13 @@
     "absoluteMagnitude": "Magnitud absoluta M<sub>V</sub>",
     "spectralType": "Tipo espectral",
     "notCatalogued": "no catalogado",
+    "overruledTypePattern": "{{type}} (el color sugiere {{colorType}})",
     "kind": "Tipo",
     "inferredPattern": "{{kind}} (según su lugar en el diagrama)",
     "data": "Datos",
     "gaia": "Gaia DR3",
-    "hipparcos": "Hipparcos"
+    "hipparcos": "Hipparcos",
+    "completenessNote": "La lista de las más cercanas no está completa: faltan compañeras próximas como Sirio B y otras estrellas sin buenas mediciones."
   },
   "gaiaCensus": {
     "selectionTitle": "¿Qué estrellas?",
@@ -149,8 +151,10 @@
         "luminosityValuePattern": "{{value}} veces el Sol"
       },
       "responses": {
-        "radiusUpdatedPattern": "El radio es {{radius}} veces el del Sol."
-      }
+        "radiusUpdatedPattern": "El radio es {{radius}} veces el del Sol.",
+        "starMovedPattern": "{{temperature}} kelvin, {{luminosity}} veces la luminosidad del Sol, {{radius}} veces su radio."
+      },
+      "readoutsPattern": "Radio: {{radius}} veces el del Sol. Magnitud absoluta: {{magnitude}}. Tipo espectral: {{type}}."
     },
     "radius": {
       "screenSummary": {
@@ -158,15 +162,17 @@
         "controlArea": "El área de control compara las temperaturas, luminosidades y radios de las dos estrellas, las muestra a escala y permite mantener fija la luminosidad o la temperatura de una estrella mientras se mueve.",
         "interactionHint": "Mantén fija la luminosidad y haz más caliente la estrella B: su radio disminuye."
       },
-      "currentDetailsPattern": "La estrella B es {{temperature}} veces más caliente que la A, {{luminosity}} veces más luminosa y {{radius}} veces más grande.",
+      "currentDetailsPattern": "La temperatura de la estrella B es {{temperature}} veces la de la estrella A, su luminosidad {{luminosity}} veces y su radio {{radius}} veces.",
       "controls": {
         "starA": "Estrella A",
         "starB": "Estrella B",
         "starHelp": "Las flechas mueven la estrella por el diagrama. Mantén Mayús para pasos pequeños."
       },
       "responses": {
-        "ratioUpdatedPattern": "La estrella B es {{radius}} veces más grande que la estrella A."
-      }
+        "ratioUpdatedPattern": "El radio de la estrella B es {{radius}} veces el de la estrella A."
+      },
+      "starDetailsPattern": "{{star}}: {{temperature}} kelvin, {{luminosity}} veces la luminosidad del Sol, {{radius}} veces su radio.",
+      "equationPattern": "El radio de B dividido por el radio de A es igual a la raíz cuadrada de {{luminosity}}, dividida por {{temperature}} al cuadrado, es decir, {{radius}}."
     },
     "starSamples": {
       "screenSummary": {
@@ -178,12 +184,13 @@
       "noneSelected": "ninguna",
       "controls": {
         "stars": "Estrellas en el diagrama",
-        "starsHelp": "Las flechas izquierda y derecha eligen la siguiente estrella, más fría o más caliente.",
+        "starsHelp": "La flecha izquierda elige la siguiente estrella más caliente; la derecha, la siguiente más fría. Escape borra la selección.",
         "selectedPattern": "{{name}}: {{temperature}} kelvin, {{luminosity}} veces la luminosidad del Sol, {{radius}} veces su radio."
       },
       "responses": {
         "selectionCleared": "Selección de estrella borrada."
-      }
+      },
+      "cardPattern": "{{name}}. Distancia: {{pc}} pársecs, o {{ly}} años luz. Magnitud aparente: {{apparentMagnitude}}. Magnitud absoluta: {{absoluteMagnitude}}. Tipo espectral: {{type}}. Temperatura: {{temperature}} kelvin. Luminosidad: {{luminosity}} veces la del Sol. Radio: {{radius}} veces el del Sol. Tipo: {{kind}}. Datos: {{data}}."
     },
     "gaiaCensus": {
       "screenSummary": {
@@ -199,7 +206,8 @@
       "responses": {
         "brightnessLimitEnabled": "Límite de brillo activado.",
         "brightnessLimitDisabled": "Límite de brillo desactivado."
-      }
+      },
+      "kindRowPattern": "{{kind}}: {{count}} estrellas, {{percent}} por ciento."
     }
   },
   "preferences": {

@@ -83,7 +83,7 @@
     "ratioHeader": "B ÷ A",
     "ratioPattern": "× {{value}}",
     "rule": "R ∝ √L ÷ T²",
-    "equationPattern": "R<sub>B</sub> ÷ R<sub>A</sub> = √{{luminosity}} ÷ {{temperature}}² = {{radius}}",
+    "equationPattern": "R<sub>B</sub> ÷ R<sub>A</sub> = √({{luminosity}}) ÷ {{temperature}}² = {{radius}}",
     "constraintTitle": "When a star moves",
     "free": "Move freely",
     "holdLuminosity": "Keep its luminosity (move sideways)",
@@ -111,11 +111,13 @@
     "absoluteMagnitude": "Absolute magnitude M<sub>V</sub>",
     "spectralType": "Spectral type",
     "notCatalogued": "not catalogued",
+    "overruledTypePattern": "{{type}} (color suggests {{colorType}})",
     "kind": "Kind",
     "inferredPattern": "{{kind}} (from its place on the diagram)",
     "data": "Data",
     "gaia": "Gaia DR3",
-    "hipparcos": "Hipparcos"
+    "hipparcos": "Hipparcos",
+    "completenessNote": "The nearest list is not complete: close companions such as Sirius B, and other stars without good measurements, are missing."
   },
   "gaiaCensus": {
     "selectionTitle": "Which stars?",
@@ -149,8 +151,10 @@
         "luminosityValuePattern": "{{value}} times the Sun"
       },
       "responses": {
-        "radiusUpdatedPattern": "Radius is {{radius}} times the Sun's."
-      }
+        "radiusUpdatedPattern": "Radius is {{radius}} times the Sun's.",
+        "starMovedPattern": "{{temperature}} kelvin, {{luminosity}} times the Sun's luminosity, {{radius}} times its radius."
+      },
+      "readoutsPattern": "Radius: {{radius}} times the Sun's. Absolute magnitude: {{magnitude}}. Spectral type: {{type}}."
     },
     "radius": {
       "screenSummary": {
@@ -166,7 +170,9 @@
       },
       "responses": {
         "ratioUpdatedPattern": "Star B is {{radius}} times the size of star A."
-      }
+      },
+      "starDetailsPattern": "{{star}}: {{temperature}} kelvin, {{luminosity}} times the Sun's luminosity, {{radius}} times its radius.",
+      "equationPattern": "Radius of B divided by radius of A equals the square root of {{luminosity}}, divided by {{temperature}} squared, which is {{radius}}."
     },
     "starSamples": {
       "screenSummary": {
@@ -178,12 +184,13 @@
       "noneSelected": "none",
       "controls": {
         "stars": "Stars on the diagram",
-        "starsHelp": "Left and right arrows select the next cooler or hotter star.",
+        "starsHelp": "Left arrow selects the next hotter star, right arrow the next cooler star. Escape clears the selection.",
         "selectedPattern": "{{name}}: {{temperature}} kelvin, {{luminosity}} times the Sun's luminosity, {{radius}} times its radius."
       },
       "responses": {
         "selectionCleared": "Star selection cleared."
-      }
+      },
+      "cardPattern": "{{name}}. Distance: {{pc}} parsecs, or {{ly}} light-years. Apparent magnitude: {{apparentMagnitude}}. Absolute magnitude: {{absoluteMagnitude}}. Spectral type: {{type}}. Temperature: {{temperature}} kelvin. Luminosity: {{luminosity}} times the Sun's. Radius: {{radius}} times the Sun's. Kind: {{kind}}. Data: {{data}}."
     },
     "gaiaCensus": {
       "screenSummary": {
@@ -199,7 +206,8 @@
       "responses": {
         "brightnessLimitEnabled": "Brightness limit turned on.",
         "brightnessLimitDisabled": "Brightness limit turned off."
-      }
+      },
+      "kindRowPattern": "{{kind}}: {{count}} stars, {{percent}} percent."
     }
   },
   "preferences": {
