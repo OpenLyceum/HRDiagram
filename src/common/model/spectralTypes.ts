@@ -23,13 +23,10 @@ const spectralCode = (letter: string, subtype: number): number => CLASS_LETTERS.
 
 /** "G2", "M5.5", "B0.5" from a spectral code. */
 export const formatSpectralCode = (code: number): string => {
-  const clamped = Math.min(Math.max(code, 0), 69.9);
-  const letterIndex = Math.floor(clamped / 10);
-  const subtype = roundSymmetric((clamped - letterIndex * 10) * 2) / 2;
-  // Rounding 9.75 up to 10 moves to the next letter.
-  if (subtype >= 10) {
-    return formatSpectralCode((letterIndex + 1) * 10);
-  }
+  // Round to half a subtype first, so 9.8 becomes B0 rather than "O10"; the scale ends at M9.5.
+  const rounded = Math.min(Math.max(roundSymmetric(code * 2) / 2, 0), 69.5);
+  const letterIndex = Math.floor(rounded / 10);
+  const subtype = rounded - letterIndex * 10;
   return `${CLASS_LETTERS[letterIndex] ?? "M"}${subtype}`;
 };
 
@@ -123,6 +120,8 @@ export const temperatureFromCode = (code: number, luminosityClass: LuminosityCla
 export type ParsedSpectralType = {
   /** Spectral code (null for white dwarfs, which have no OBAFGKM type). */
   readonly code: number | null;
+  /** False when the string gives only a letter ("K"), so the subtype in `code` is a mid-class guess. */
+  readonly subtypeKnown: boolean;
   readonly luminosityClass: LuminosityClassName | null;
   /** White dwarf temperature from the WD temperature index, when the type gives one. */
   readonly whiteDwarfTemperature: number | null;
@@ -145,18 +144,20 @@ export const parseSpectralType = (text: string | null): ParsedSpectralType | nul
     const index = whiteDwarf[1] === undefined ? Number.NaN : Number(whiteDwarf[1]);
     return {
       code: null,
+      subtypeKnown: false,
       luminosityClass: "D",
       whiteDwarfTemperature: index > 0 ? 50400 / index : null,
     };
   }
-  const typeMatch = /([OBAFGKM])(\d+(?:\.\d+)?)?/.exec(trimmed.replace(/^(sd|esd|usd|d|g|c)/, ""));
+  const unprefixed = trimmed.replace(/^(sd|esd|usd|d|g|c)/, "");
+  const typeMatch = /([OBAFGKM])(\d+(?:\.\d+)?)?/.exec(unprefixed);
   if (!typeMatch) {
     return null;
   }
   const subtype = typeMatch[2] === undefined ? 5 : Math.min(Number(typeMatch[2]), 9.5);
   const code = spectralCode(typeMatch[1] ?? "G", subtype);
   // Look for a class after the type, skipping range and uncertainty marks ("M1-M2Ia", "K2:III").
-  const rest = trimmed
+  const rest = unprefixed
     .slice((typeMatch.index ?? 0) + typeMatch[0].length)
     .replace(/^[-/][OBAFGKM]\d*(?:\.\d+)?/, "")
     .replace(/^[:+\s]+/, "");
@@ -175,5 +176,5 @@ export const parseSpectralType = (text: string | null): ParsedSpectralType | nul
             ? "V"
             : (token as LuminosityClassName);
   }
-  return { code, luminosityClass, whiteDwarfTemperature: null };
+  return { code, subtypeKnown: typeMatch[2] !== undefined, luminosityClass, whiteDwarfTemperature: null };
 };

@@ -8,7 +8,8 @@ import { HR_OVERLAY_NODE_SETTINGS } from "../../HRDiagramConstants.js";
  *   - the luminosity classes (Ia, Ib, II, III, IV, V and the white dwarfs), as labelled bands;
  *   - lines of equal radius, from 0.001 to 1000 R☉, labelled along the line;
  *   - the classical instability strip.
- * All are defined in temperature–luminosity and redrawn whenever the chart's axes change.
+ * All are redrawn whenever the chart's axes change. They are defined in temperature–luminosity; class-curve
+ * points also carry the spectral type, colour or magnitude their source gives, and the axes use that.
  */
 
 import type { TReadOnlyProperty } from "scenerystack/axon";
@@ -20,6 +21,7 @@ import HRDiagramColors from "../../HRDiagramColors.js";
 import { FONTS, ISORADIUS_VALUES, OVERLAY } from "../../HRDiagramConstants.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import {
+  type ClassCurvePoint,
   INSTABILITY_STRIP,
   luminosityClassCurve,
   OVERLAY_CLASSES,
@@ -69,10 +71,10 @@ export class HROverlayNode extends Node {
     const stripLayer = new Node();
     this.children = [stripLayer, classLayer, mainSequenceLayer, isoradiusLayer];
 
-    const toView = (points: readonly TemperatureLuminosity[]): Vector2[] =>
+    const toView = (points: readonly ClassCurvePoint[]): Vector2[] =>
       points
-        .filter((p) => chart.acceptsTemperature(p.temperature))
-        .map((p) => chart.viewPositionOf(p.temperature, p.luminosity))
+        .filter((p) => chart.acceptsCurvePoint(p))
+        .map((p) => chart.viewPositionOfCurvePoint(p))
         .filter((v) => v.isFinite());
 
     const polyline = (points: Vector2[]): Shape => {

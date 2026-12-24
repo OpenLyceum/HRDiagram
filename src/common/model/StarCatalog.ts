@@ -27,6 +27,7 @@ import {
 import {
   absoluteMagnitude,
   deriveFromGaia,
+  type GaiaDerived,
   luminosityFromAbsoluteVisualMagnitude,
   mainSequenceAbsoluteG,
   mainSequenceLuminosity,
@@ -70,8 +71,10 @@ export type Star = {
   readonly bpRp: number;
   /** The catalogue's spectral type, verbatim, or null. */
   readonly spectralType: string | null;
-  /** Spectral code (G2 = 42): parsed from the type when there is one, otherwise from the temperature. */
+  /** Spectral code (G2 = 42): from the catalogued type when it can be trusted, otherwise from the temperature. */
   readonly spectralCode: number;
+  /** True when the star's colour contradicts the catalogued type (or its missing subtype), so the colour is used. */
+  readonly spectralTypeOverruled: boolean;
   readonly temperature: number; // K
   readonly luminosity: number; // L☉
   readonly radius: number; // R☉
@@ -134,6 +137,60 @@ const categoryFromGaia = (absoluteG: number, bpRp: number, whiteDwarf: boolean):
   return absoluteG < STAR_CATEGORY.GAIA_SUPERGIANT_MAX_ABSOLUTE_G ? StarCategory.SUPERGIANT : StarCategory.GIANT;
 };
 
+/**
+ * Kind and physical quantities of a star with Gaia photometry. The kind comes first, because white dwarfs
+ * need their own colour–temperature relation. A star that is a white dwarf only by its position, not by the
+ * catalogue's flag, may be a white dwarf blended with a red dwarf; it keeps the normal-star values when the
+ * white dwarf relation would make it too large to be a single white dwarf.
+ */
+const classifyAndDerive = (
+  g: number,
+  bpRp: number,
+  distance: number,
+  flagged: boolean,
+): { readonly category: StarCategory; readonly derived: GaiaDerived } => {
+  const category = categoryFromGaia(absoluteMagnitude(g, distance), bpRp, flagged);
+  if (category === StarCategory.WHITE_DWARF) {
+    const derived = deriveFromGaia(g, bpRp, distance, true);
+    const radius = radiusFromLuminosityAndTemperature(derived.luminosity, derived.temperature);
+    if (flagged || radius < STAR_CATEGORY.MAX_UNFLAGGED_WHITE_DWARF_RADIUS) {
+      return { category, derived };
+    }
+  }
+  return { category, derived: deriveFromGaia(g, bpRp, distance, false) };
+};
+
+const GIANT_CLASSES: readonly LuminosityClassName[] = ["Ia", "Iab", "Ib", "II", "III"];
+
+/** Whether the dwarf relations apply to a star of this type: class V, IV or none, and an OBAFGKM type. */
+const isDwarfLike = (parsed: ParsedSpectralType): boolean =>
+  parsed.code !== null && (parsed.luminosityClass === null || !GIANT_CLASSES.includes(parsed.luminosityClass));
+
+/**
+ * Whether B−V contradicts the type of a Hipparcos star. Checked only for dwarfs from F0 on: the colours of
+ * O, B and A stars barely depend on temperature and are easily reddened by dust, and giants don't follow
+ * the dwarf colours. A type with no subtype always yields to the colour.
+ */
+const colorOverrulesType = (parsed: ParsedSpectralType, bv: number): boolean => {
+  if (!isDwarfLike(parsed) || parsed.code === null || parsed.code < STAR_CATEGORY.TYPE_CHECK_MIN_CODE) {
+    return false;
+  }
+  const ratio = temperatureFromColorIndex(bv) / temperatureFromCode(parsed.code, parsed.luminosityClass);
+  return !parsed.subtypeKnown || Math.abs(ratio - 1) > STAR_CATEGORY.TYPE_TEMPERATURE_TOLERANCE;
+};
+
+/** Whether the catalogued type of a named star yields to its measured colour. */
+const isTypeOverruled = (row: NamedStarRow, parsed: ParsedSpectralType | null, temperature: number): boolean => {
+  if (parsed === null || parsed.code === null) {
+    return false;
+  }
+  if (row.photometry === "gaia") {
+    const difference = Math.abs(parsed.code - spectralCodeFromTemperature(temperature));
+    return isDwarfLike(parsed) && (!parsed.subtypeKnown || difference >= STAR_CATEGORY.TYPE_CODE_TOLERANCE);
+  }
+  return row.bv !== null && colorOverrulesType(parsed, row.bv);
+};
+
 /** Temperature, luminosity and magnitudes of a named star, or null when its data can't place it. */
 type Placement = {
   readonly temperature: number;
@@ -142,12 +199,15 @@ type Placement = {
   readonly apparentV: number;
 };
 
-/** Temperature (K) of a Hipparcos star: from its white dwarf index, its type and class, or its B−V. */
+/**
+ * Temperature (K) of a Hipparcos star: from its white dwarf index, its type and class, or its B−V when there
+ * is no type or the colour contradicts it.
+ */
 const hipparcosTemperature = (parsed: ParsedSpectralType | null, bv: number | null): number | null => {
   if (parsed?.whiteDwarfTemperature) {
     return parsed.whiteDwarfTemperature;
   }
-  if (parsed && parsed.code !== null) {
+  if (parsed && parsed.code !== null && !(bv !== null && colorOverrulesType(parsed, bv))) {
     return temperatureFromCode(parsed.code, parsed.luminosityClass);
   }
   return bv === null ? null : temperatureFromColorIndex(bv);
@@ -155,7 +215,7 @@ const hipparcosTemperature = (parsed: ParsedSpectralType | null, bv: number | nu
 
 const place = (row: NamedStarRow, parsed: ParsedSpectralType | null, distance: number): Placement | null => {
   if (row.photometry === "gaia" && row.g !== null && row.bpRp !== null) {
-    const derived = deriveFromGaia(row.g, row.bpRp, distance, row.whiteDwarf);
+    const { derived } = classifyAndDerive(row.g, row.bpRp, distance, row.whiteDwarf);
     return {
       temperature: derived.temperature,
       luminosity: derived.luminosity,
@@ -192,8 +252,6 @@ const trustedClass = (
   return implausibleGiant ? null : catalogued;
 };
 
-const GIANT_CLASSES: readonly LuminosityClassName[] = ["Ia", "Iab", "Ib", "II", "III"];
-
 const toStar = (row: NamedStarRow): Star | null => {
   const distance = row.distance ?? Number.NaN;
   const parsed = parseSpectralType(row.spType);
@@ -206,6 +264,7 @@ const toStar = (row: NamedStarRow): Star | null => {
     return null;
   }
   const catalogued = trustedClass(parsed, row.whiteDwarf, temperature, luminosity);
+  const overruled = isTypeOverruled(row, parsed, temperature);
   const inferred = (): StarCategory =>
     row.photometry === "gaia" && row.g !== null && row.bpRp !== null
       ? categoryFromGaia(absoluteMagnitude(row.g, distance), row.bpRp, row.whiteDwarf)
@@ -222,7 +281,10 @@ const toStar = (row: NamedStarRow): Star | null => {
     colorIndex: row.bv ?? Number.NaN,
     bpRp: row.bpRp ?? Number.NaN,
     spectralType: row.spType,
-    spectralCode: parsed?.code ?? spectralCodeFromTemperature(temperature),
+    spectralCode: overruled
+      ? spectralCodeFromTemperature(temperature)
+      : (parsed?.code ?? spectralCodeFromTemperature(temperature)),
+    spectralTypeOverruled: overruled,
     temperature,
     luminosity,
     radius: radiusFromLuminosityAndTemperature(luminosity, temperature),
@@ -301,14 +363,19 @@ export class GaiaCensus {
     const categories: StarCategory[] = [];
     for (let i = 0; i < n; i++) {
       const whiteDwarf = snapshot.whiteDwarf[i] === 1;
-      const derived = deriveFromGaia(this.apparentG[i] ?? 0, this.bpRp[i] ?? 0, this.distance[i] ?? 1, whiteDwarf);
+      const { category, derived } = classifyAndDerive(
+        this.apparentG[i] ?? 0,
+        this.bpRp[i] ?? 0,
+        this.distance[i] ?? 1,
+        whiteDwarf,
+      );
       this.absoluteG[i] = derived.absoluteG;
       this.apparentV[i] = derived.apparentV;
       this.absoluteV[i] = derived.absoluteV;
       this.temperature[i] = derived.temperature;
       this.luminosity[i] = derived.luminosity;
       this.radius[i] = radiusFromLuminosityAndTemperature(derived.luminosity, derived.temperature);
-      categories.push(categoryFromGaia(derived.absoluteG, this.bpRp[i] ?? 0, whiteDwarf));
+      categories.push(category);
     }
     this.categories = categories;
   }

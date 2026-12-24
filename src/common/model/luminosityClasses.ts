@@ -21,8 +21,21 @@ import {
   WHITE_DWARF_TABLE,
 } from "./stellarPhysics.js";
 
-/** A point on a class curve. */
+/** A point on a guide. */
 export type TemperatureLuminosity = { readonly temperature: number; readonly luminosity: number };
+
+/**
+ * A point on a class curve. Where the source gives an axis value directly, the point carries it: the axes
+ * would otherwise derive it from the temperature with the dwarf relations, which don't hold for giants
+ * (a K0 III is cooler than a K0 V) or for white dwarfs.
+ */
+export type ClassCurvePoint = TemperatureLuminosity & {
+  readonly spectralCode?: number;
+  readonly colorIndex?: number;
+  readonly bpRp?: number;
+  readonly absoluteV?: number;
+  readonly absoluteG?: number;
+};
 
 /** Representative M_V of Iab supergiants by spectral code. */
 const SUPERGIANT_MV: [number, number][] = [
@@ -109,8 +122,8 @@ const absoluteVOf = (luminosityClass: LuminosityClassName, code: number): number
   }
 };
 
-/** The (T, L) curve of a luminosity class, hottest point first. */
-export const luminosityClassCurve = (luminosityClass: LuminosityClassName): TemperatureLuminosity[] => {
+/** The curve of a luminosity class, hottest point first. */
+export const luminosityClassCurve = (luminosityClass: LuminosityClassName): ClassCurvePoint[] => {
   if (luminosityClass === "V") {
     return DWARF_TABLE.filter((row) => row.teff !== null && row.logL !== null).map((row) => ({
       temperature: row.teff ?? 0,
@@ -120,15 +133,23 @@ export const luminosityClassCurve = (luminosityClass: LuminosityClassName): Temp
   if (luminosityClass === "D") {
     return [...WHITE_DWARF_TABLE]
       .sort((a, b) => b.teff - a.teff)
-      .map((row) => ({ temperature: row.teff, luminosity: luminosityFromBolometricMagnitude(row.mBol) }));
+      .map((row) => ({
+        temperature: row.teff,
+        luminosity: luminosityFromBolometricMagnitude(row.mBol),
+        colorIndex: row.bv,
+        bpRp: row.bpRp,
+        absoluteV: row.mV,
+        absoluteG: row.mG,
+      }));
   }
   const [first, last] = luminosityClass === "Iab" ? CODE_SPAN.Ia : CODE_SPAN[luminosityClass];
-  const points: TemperatureLuminosity[] = [];
+  const points: ClassCurvePoint[] = [];
   for (let code = first; code <= last + 1e-9; code += 0.5) {
     const temperature = temperatureFromCode(code, luminosityClass);
     points.push({
       temperature,
       luminosity: luminosityFromAbsoluteVisualMagnitude(absoluteVOf(luminosityClass, code), temperature),
+      spectralCode: code,
     });
   }
   return points;

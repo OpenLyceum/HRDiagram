@@ -19,6 +19,7 @@ import HRDiagramColors from "../../HRDiagramColors.js";
 import { CHART_FRAME, FONTS } from "../../HRDiagramConstants.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import type { AxisQuantity, PlottableStar } from "../model/AxisQuantity.js";
+import type { ClassCurvePoint } from "../model/luminosityClasses.js";
 import { ticksFor } from "./axisTicks.js";
 
 /** Localized axis title of a quantity. */
@@ -191,12 +192,18 @@ export class HRChartNode extends Node {
     return this.yQuantityProperty.value;
   }
 
-  /** Whether both current axes can place a star of temperature T (K). */
-  public acceptsTemperature(temperature: number): boolean {
+  /** Whether both current axes can place a guide point. */
+  public acceptsCurvePoint(point: ClassCurvePoint): boolean {
     return (
-      this.xQuantityProperty.value.acceptsTemperature(temperature) &&
-      this.yQuantityProperty.value.acceptsTemperature(temperature)
+      this.xQuantityProperty.value.acceptsCurvePoint(point) && this.yQuantityProperty.value.acceptsCurvePoint(point)
     );
+  }
+
+  /** View position of a guide point on the current axes (may lie outside the frame). */
+  public viewPositionOfCurvePoint(point: ClassCurvePoint): Vector2 {
+    const x = this.xQuantityProperty.value.chartValueOfCurvePoint(point);
+    const y = this.yQuantityProperty.value.chartValueOfCurvePoint(point);
+    return new Vector2(this.chartTransform.modelToViewX(x), this.chartTransform.modelToViewY(y));
   }
 
   /** View position of a real star on the current axes. */

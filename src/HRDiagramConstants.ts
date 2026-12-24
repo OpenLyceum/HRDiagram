@@ -321,6 +321,14 @@ export const STAR_CATEGORY = {
   GAIA_SUBGIANT_ABOVE: 3.5,
   GAIA_SUBGIANT_MAX_BP_RP: 1.2,
   GAIA_SUPERGIANT_MAX_ABSOLUTE_G: -3,
+  /** A star placed among the white dwarfs without a catalogue flag must be smaller than this (R☉) to be a single one. */
+  MAX_UNFLAGGED_WHITE_DWARF_RADIUS: 0.03,
+  /** Dwarfs of this spectral code (F0) or later have their type checked against B−V. */
+  TYPE_CHECK_MIN_CODE: 30,
+  /** Fractional difference between the B−V and type temperatures beyond which the colour wins. */
+  TYPE_TEMPERATURE_TOLERANCE: 0.1,
+  /** Subtypes between the catalogued type and the Gaia colour's type from which the colour wins. */
+  TYPE_CODE_TOLERANCE: 4,
 } as const;
 
 /** Point-cloud stroke width when a style supplies an outline (view px). */
@@ -381,10 +389,11 @@ export const AXIS_QUANTITY_SETTINGS = {
   LUMINOSITY_RANGE_MIN: 1e-5,
   /** Luminosity range max (solar luminosities). */
   LUMINOSITY_RANGE_MAX: 1e7,
+  // The M_V range holds every place the movable star can go (M_V −10.3 to 20.9).
   /** Absolute magnitude range min (magnitudes). */
-  ABSOLUTE_MAGNITUDE_RANGE_MIN: -10,
+  ABSOLUTE_MAGNITUDE_RANGE_MIN: -11,
   /** Absolute magnitude range max (magnitudes). */
-  ABSOLUTE_MAGNITUDE_RANGE_MAX: 20,
+  ABSOLUTE_MAGNITUDE_RANGE_MAX: 21.5,
   /** Absolute g range min (magnitudes). */
   ABSOLUTE_G_RANGE_MIN: -4,
   /** Absolute g range max (magnitudes). */
@@ -501,6 +510,9 @@ export const STAR_SAMPLES_SCREEN_VIEW_SETTINGS = {
   FIND_COMBO_BOX_MAX_WIDTH: 150,
   CARD_PANEL_SPACING: 8,
   STRIP_SPACING: 24,
+  STRIP_NOTE_SPACING: 4,
+  /** How much wider than the chart the note under the diagram may be. */
+  NOTE_EXTRA_WIDTH: 40,
   CHILDREN_SPACING: 8,
 } as const;
 

@@ -11,6 +11,7 @@
 "SELECT h.hip, h.vmag, h.b_v, h.sptype, nr.plx, nr.e_plx, hb.source_id, gs.parallax AS gaia_plx, gs.parallax_over_error AS gaia_plx_snr FROM public.hipparcos AS h JOIN public.hipparcos_newreduction AS nr ON nr.hip = h.hip LEFT OUTER JOIN gaiadr3.hipparcos2_best_neighbour AS hb ON hb.original_ext_source_id = h.hip LEFT OUTER JOIN gaiadr3.gaia_source AS gs ON gs.source_id = hb.source_id WHERE h.vmag < 3 OR nr.plx > 95.23809523809524"
 ],
 "spectralTypeOverrides":[
+"Almach: Hipparcos gives 'B8V' (the companion); the primary is K3 IIb (Bright Star Catalogue, 5th ed., HR 603)",
 "Capella: Hipparcos gives 'M1: comp'; the pair is G8 III + G0 III",
 "Dubhe: Hipparcos gives 'F7V comp' (the companion); the primary is K0 III",
 "Izar: Hipparcos gives 'A0' (the companion); the primary is K0 II–III"
@@ -171,10 +172,10 @@
 {"name":"GJ 293","designation":"GJ 293","hip":null,"gaia":"5273943488410008832","photometry":"gaia","distance":8.111,"v":null,"bv":null,"g":13.778,"bpRp":0.859,"spType":null,"whiteDwarf":true,"nearest":true,"brightest":false},
 {"name":"GJ 1087","designation":"GJ 1087","hip":null,"gaia":"3320184202856435840","photometry":"gaia","distance":8.117,"v":null,"bv":null,"g":13.967,"bpRp":0.831,"spType":null,"whiteDwarf":true,"nearest":true,"brightest":false},
 {"name":"GJ 686","designation":"GJ 686","hip":86287,"gaia":"4550763526539955712","photometry":"gaia","distance":8.159,"v":9.62,"bv":1.53,"g":8.743,"bpRp":2.11,"spType":"M1","whiteDwarf":false,"nearest":true,"brightest":false},
-{"name":"p Eridani","designation":"GJ 66A","hip":null,"gaia":"4911306239828325632","photometry":"gaia","distance":8.19,"v":null,"bv":null,"g":5.508,"bpRp":1.071,"spType":null,"whiteDwarf":false,"nearest":true,"brightest":false},
+{"name":"p Eridani A","designation":"GJ 66A","hip":null,"gaia":"4911306239828325632","photometry":"gaia","distance":8.19,"v":null,"bv":null,"g":5.508,"bpRp":1.071,"spType":null,"whiteDwarf":false,"nearest":true,"brightest":false},
 {"name":"GJ 300","designation":"GJ 300","hip":null,"gaia":"5700706729031126656","photometry":"gaia","distance":8.193,"v":null,"bv":null,"g":10.672,"bpRp":2.947,"spType":null,"whiteDwarf":false,"nearest":true,"brightest":false},
 {"name":"GJ 54","designation":"GJ 54","hip":5496,"gaia":null,"photometry":"hipparcos","distance":8.194,"v":9.8,"bv":1.568,"g":null,"bpRp":null,"spType":"K","whiteDwarf":false,"nearest":true,"brightest":false},
-{"name":"p Eridani","designation":"GJ 66B","hip":7751,"gaia":"4911306239828325760","photometry":"gaia","distance":8.196,"v":5.76,"bv":0.88,"g":5.625,"bpRp":1.094,"spType":"K0V","whiteDwarf":false,"nearest":true,"brightest":false},
+{"name":"p Eridani B","designation":"GJ 66B","hip":7751,"gaia":"4911306239828325760","photometry":"gaia","distance":8.196,"v":5.76,"bv":0.88,"g":5.625,"bpRp":1.094,"spType":"K0V","whiteDwarf":false,"nearest":true,"brightest":false},
 {"name":"Gaia DR3 4719430087707860736","designation":"Gaia DR3 4719430087707860736","hip":null,"gaia":"4719430087707860736","photometry":"gaia","distance":8.216,"v":null,"bv":null,"g":10.557,"bpRp":2.786,"spType":null,"whiteDwarf":false,"nearest":true,"brightest":false},
 {"name":"GJ 884","designation":"GJ 884","hip":113576,"gaia":"2396530698208685312","photometry":"gaia","distance":8.232,"v":7.88,"bv":1.379,"g":7.26,"bpRp":1.733,"spType":"K5/M0V","whiteDwarf":false,"nearest":true,"brightest":false},
 {"name":"GJ 48","designation":"GJ 48","hip":4856,"gaia":"533621859441169920","photometry":"gaia","distance":8.233,"v":9.98,"bv":1.501,"g":8.942,"bpRp":2.459,"spType":"M3.5e","whiteDwarf":false,"nearest":true,"brightest":false},
@@ -386,7 +387,7 @@
 {"name":"β Lup","designation":"β Lup","hip":73273,"gaia":"5908509891197204480","photometry":"hipparcos","distance":117.4,"v":2.68,"bv":-0.184,"g":null,"bpRp":null,"spType":"B2III","whiteDwarf":false,"nearest":false,"brightest":true},
 {"name":"Atria","designation":"α TrA","hip":82273,"gaia":null,"photometry":"hipparcos","distance":119.8,"v":1.91,"bv":1.447,"g":null,"bpRp":null,"spType":"K2IIb-IIIa","whiteDwarf":false,"nearest":false,"brightest":true},
 {"name":"Hadar","designation":"β Cen","hip":68702,"gaia":null,"photometry":"hipparcos","distance":120.2,"v":0.61,"bv":-0.231,"g":null,"bpRp":null,"spType":"B1III","whiteDwarf":false,"nearest":false,"brightest":true},
-{"name":"Almach","designation":"γ¹ And","hip":9640,"gaia":null,"photometry":"hipparcos","distance":120.5,"v":2.1,"bv":1.37,"g":null,"bpRp":null,"spType":"B8V","whiteDwarf":false,"nearest":false,"brightest":true},
+{"name":"Almach","designation":"γ¹ And","hip":9640,"gaia":null,"photometry":"hipparcos","distance":120.5,"v":2.1,"bv":1.37,"g":null,"bpRp":null,"spType":"K3IIb","whiteDwarf":false,"nearest":false,"brightest":true},
 {"name":"Alcyone","designation":"η Tau","hip":17702,"gaia":"66714384142368256","photometry":"hipparcos","distance":123.6,"v":2.85,"bv":-0.086,"g":null,"bpRp":null,"spType":"B7III","whiteDwarf":false,"nearest":false,"brightest":true},
 {"name":"Acrab","designation":"β¹ Sco","hip":78820,"gaia":null,"photometry":"hipparcos","distance":123.9,"v":2.56,"bv":-0.065,"g":null,"bpRp":null,"spType":"B0.5V","whiteDwarf":false,"nearest":false,"brightest":true},
 {"name":"Adhara","designation":"ε CMa","hip":33579,"gaia":null,"photometry":"hipparcos","distance":124.2,"v":1.5,"bv":-0.211,"g":null,"bpRp":null,"spType":"B2II","whiteDwarf":false,"nearest":false,"brightest":true},

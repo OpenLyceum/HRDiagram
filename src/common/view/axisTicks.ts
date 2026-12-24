@@ -77,7 +77,11 @@ export const ticksFor = (quantity: AxisQuantity): Tick[] => {
     case AxisQuantity.BP_RP:
       return [...linearTicks(0, 5, 1, 0.5, 0), { value: -0.5, label: null, major: false }];
     case AxisQuantity.ABSOLUTE_MAGNITUDE:
-      return linearTicks(-10, 20, 5, 1, 0);
+      return [
+        ...linearTicks(-10, 20, 5, 1, 0),
+        { value: -11, label: null, major: false },
+        { value: 21, label: null, major: false },
+      ];
     default:
       return linearTicks(quantity.range.min, quantity.range.max, 2, 1, 0);
   }

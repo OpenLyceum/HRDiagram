@@ -103,6 +103,11 @@ type Row = Record<string, string>;
  * Recorded in namedStars.json so the substitution stays visible.
  */
 const SPECTRAL_TYPE_OVERRIDES: Record<number, { readonly type: string; readonly reason: string }> = {
+  9640: {
+    type: "K3IIb",
+    reason:
+      "Almach: Hipparcos gives 'B8V' (the companion); the primary is K3 IIb (Bright Star Catalogue, 5th ed., HR 603)",
+  },
   24608: { type: "G8III", reason: "Capella: Hipparcos gives 'M1: comp'; the pair is G8 III + G0 III" },
   54061: { type: "K0III", reason: "Dubhe: Hipparcos gives 'F7V comp' (the companion); the primary is K0 III" },
   72105: { type: "K0II-III", reason: "Izar: Hipparcos gives 'A0' (the companion); the primary is K0 II–III" },
@@ -562,6 +567,20 @@ function hipparcosStars(hipparcos: Row[], namer: StarNamer, usedHip: Set<number>
   return stars;
 }
 
+/** Two components of a system can share a proper name: add each one's component letter ("p Eridani A"). */
+function separateSharedNames(stars: NamedStar[]): void {
+  const counts = new Map<string, number>();
+  for (const star of stars) {
+    counts.set(star.name, (counts.get(star.name) ?? 0) + 1);
+  }
+  for (const star of stars) {
+    const component = /[A-C]$/.exec(star.designation)?.[0];
+    if ((counts.get(star.name) ?? 0) > 1 && component) {
+      star.name = `${star.name} ${component}`;
+    }
+  }
+}
+
 const SOURCES = [
   "Gaia Catalogue of Nearby Stars (Gaia Collaboration, Smart et al. 2021), ESA/Gaia/DPAC",
   "Hipparcos catalogue (ESA 1997) and new reduction (van Leeuwen 2007), via the ESA Gaia archive",
@@ -653,6 +672,7 @@ async function main(): Promise<void> {
 
   const usedHip = new Set<number>();
   const stars = [...gaiaNearestStars(near, hipparcos, namer, usedHip), ...hipparcosStars(hipparcos, namer, usedHip)];
+  separateSharedNames(stars);
   stars.sort((a, b) => (a.distance ?? 1e9) - (b.distance ?? 1e9));
 
   writeOutputs(retrieved, census, stars, dwarfs, whiteDwarfs);

@@ -18,6 +18,7 @@ import {
   mainSequenceLuminosity,
   radiusFromLuminosityAndTemperature,
   SUN_TEMPERATURE,
+  temperatureFromBpRp,
   temperatureFromColorIndex,
   temperatureFromLuminosityAndRadius,
   whiteDwarfLuminosity,
@@ -125,6 +126,18 @@ describe("Gaia photometry", () => {
   });
 });
 
+describe("the red end of the BP − RP relation", () => {
+  it("never makes a redder star hotter", () => {
+    let previous = Number.POSITIVE_INFINITY;
+    for (let bpRp = 4; bpRp <= 5.5; bpRp += 0.02) {
+      const temperature = temperatureFromBpRp(bpRp);
+      expect(temperature).toBeLessThanOrEqual(previous);
+      previous = temperature;
+    }
+    expect(temperatureFromBpRp(4.86)).toBeCloseTo(2570, 6);
+  });
+});
+
 describe("Interpolator", () => {
   it("interpolates linearly and clamps", () => {
     const f = new Interpolator([
@@ -136,5 +149,15 @@ describe("Interpolator", () => {
     expect(f.evaluate(1.5)).toBeCloseTo(15);
     expect(f.evaluate(-3)).toBe(0);
     expect(f.evaluate(9)).toBe(20);
+  });
+
+  it("refuses two values at the same x", () => {
+    expect(
+      () =>
+        new Interpolator([
+          [1, 10],
+          [1, 20],
+        ]),
+    ).toThrow();
   });
 });

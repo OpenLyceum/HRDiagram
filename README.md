@@ -32,7 +32,7 @@ as a Progressive Web App.
   - Hold a moving star's luminosity (it moves sideways) or its temperature (up and down) to see
     R ∝ 1/T² and R ∝ √L on their own.
 - **Star Samples.**
-  - Real stars: the 259 within 10 pc, the 172 brighter than V = 3, both lists together, or only the
+  - Real stars: 259 within 10 pc (those with good measurements), the 172 brighter than V = 3, both lists together, or only the
     stars on both.
   - Markers: red circles for the nearest, cyan diamonds for the brightest, purple squares for both.
   - Filter by kind (main-sequence dwarfs, subgiants, giants, supergiants, white dwarfs), with live

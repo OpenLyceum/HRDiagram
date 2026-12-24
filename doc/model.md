@@ -67,7 +67,8 @@ So:
 
 - **Main sequence (dwarfs, class V).** E. Mamajek's *Modern Mean Dwarf Stellar Color and Effective
   Temperature Sequence* (Pecaut & Mamajek 2013, table version 2022.04.16), from O3 V to M9.5 V. It
-  gives T, BC_V, log L, M_V, B − V, Gaia BP − RP, M_G and R for each type. The sim uses it for:
+  gives T, BC_V, log L, M_V, B − V, Gaia BP − RP, M_G and R for each type. The table's BP − RP turns back to
+  the blue after M8.5, so the BP − RP relations stop there. The sim uses it for:
   - the main-sequence band;
   - BC_V(T) for every star;
   - converting between temperature, B − V, BP − RP and spectral type;
@@ -82,6 +83,10 @@ So:
     halfway between III and V.
   - Giants (G–M) and supergiants are given cooler temperatures than dwarfs of the same type, using
     approximate scales.
+  - On the spectral-type axis these bands are drawn at the type each point was built from, like the real
+    stars. The movable star, the lines of equal radius and the instability strip have no type of their own,
+    so they use the type of a dwarf of the same temperature.
+  - The white dwarf band uses its table's own colours and magnitudes on those axes.
   - These curves are guides: real classes are broad bands, and the sim draws them as bands.
 - **Instability strip.** A band about 1200–1400 K wide, from 6900–8300 K at 3 L☉ to 4800–6000 K at
   10⁵ L☉. It is where RR Lyrae, Cepheids and δ Scuti stars pulsate.
@@ -109,7 +114,12 @@ Names are IAU proper names where they exist, otherwise Bayer/Flamsteed or Gliese
 
 - **Gaia stars.**
   - Temperature comes from the BP − RP colour, read off the dwarf sequence. White dwarfs flagged by
-    the GCNS use the white dwarf sequence instead.
+    the GCNS use the white dwarf sequence instead. So do stars recognised as white dwarfs only by their
+    place on the diagram (GJ 166B, GJ 318), unless that would make them larger than 0.03 R☉: those are
+    probably a white dwarf blended with a red dwarf.
+  - On the spectral-type axis a dwarf is plotted at its catalogued type, unless the type has no subtype or is
+    four or more subtypes from the one its colour gives. Then the colour's type is used, and the star card
+    shows both.
   - Luminosity comes from M_G plus the G-band bolometric correction at that colour.
   - V comes from G and the G − V colour.
   - Using the dwarf colour–temperature relation for the few giants within 100 pc misplaces them by
@@ -117,12 +127,15 @@ Names are IAU proper names where they exist, otherwise Bayer/Flamsteed or Gliese
 - **Hipparcos stars (the brightest).**
   - Temperature comes from the catalogued spectral type and luminosity class, using the scales above.
     If there is no type, it comes from B − V.
+  - For dwarfs from F0 on, B − V also wins when the type has no subtype ("K") or gives a temperature more
+    than 10% away (GJ 661A, GJ 54, GJ 190). Hotter stars are not checked this way, because dust reddens the
+    distant ones, and giants are not, because they don't follow the dwarf colours.
   - Luminosity comes from M_V = V − 5 log(d/10) and BC_V(T).
   - Many bright stars share a type (all B1 stars, say), so they share a temperature and line up in
     vertical columns. NAAP's data had the same binning.
 - **Distances.** Gaia DR3 parallaxes where good, otherwise Hipparcos (2007). A star counts as
   "nearest" only if its parallax is at least ten times its uncertainty.
-- **Overrides.** Three garbled or companion Hipparcos spectral types (Capella, Dubhe, Izar) are
+- **Overrides.** Four garbled or companion Hipparcos spectral types (Almach, Capella, Dubhe, Izar) are
   replaced in the fetch script; the overrides are recorded in `namedStars.json`.
 
 ### Kind of star
@@ -165,6 +178,8 @@ census mix loosely so a refresh does not break it.
   star (e.g. Capella).
 - The giant and supergiant temperature scales and class curves are approximate guides.
 - The census is a 1-in-10 sample. Counts are multiplied by 10 to estimate the full catalogue.
+- The list of nearest stars is not complete. It leaves out stars without good Gaia or Hipparcos measurements,
+  such as Sirius B, Procyon B, GJ 65 (UV Ceti) and GJ 866. The Star Samples screen says so.
 - Gaia cannot measure stars brighter than about G = 3, so the census lacks a few of the brightest
   nearby stars. The Star Samples screen takes those from Hipparcos.
 

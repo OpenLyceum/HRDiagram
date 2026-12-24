@@ -15,6 +15,7 @@ import { AXIS_QUANTITY_SETTINGS } from "../../HRDiagramConstants.js";
 import { assert } from "scenerystack/assert";
 import { Range } from "scenerystack/dot";
 import { Enumeration, EnumerationValue } from "scenerystack/phet-core";
+import type { ClassCurvePoint } from "./luminosityClasses.js";
 import { dwarfTemperatureFromCode, spectralCodeFromTemperature } from "./spectralTypes.js";
 import {
   absoluteVisualMagnitude,
@@ -56,6 +57,8 @@ type AxisQuantityConfig = {
   readonly inverted: boolean;
   readonly fromTemperatureLuminosity: (temperature: number, luminosity: number) => number;
   readonly fromStar: (star: PlottableStar) => number;
+  /** The value a class-curve point carries itself, when its source gives one. */
+  readonly fromCurvePoint?: (point: ClassCurvePoint) => number | undefined;
   /** Horizontal quantities: the (dwarf) temperature at an axis value. */
   readonly toTemperature?: (value: number) => number;
   /** Vertical quantities: the luminosity at an axis value, for a star of temperature T. */
@@ -84,6 +87,7 @@ export class AxisQuantity extends EnumerationValue {
     fromTemperatureLuminosity: (temperature) => colorIndexFromTemperature(temperature),
     fromStar: (star) =>
       Number.isFinite(star.colorIndex) ? star.colorIndex : colorIndexFromTemperature(star.temperature),
+    fromCurvePoint: (point) => point.colorIndex,
     toTemperature: (value) => temperatureFromColorIndex(value),
     temperatureRange: TABLE_TEMPERATURE_RANGE,
   });
@@ -95,6 +99,7 @@ export class AxisQuantity extends EnumerationValue {
     inverted: false,
     fromTemperatureLuminosity: (temperature) => spectralCodeFromTemperature(temperature),
     fromStar: (star) => star.spectralCode,
+    fromCurvePoint: (point) => point.spectralCode,
     toTemperature: (value) => dwarfTemperatureFromCode(value),
     temperatureRange: TABLE_TEMPERATURE_RANGE,
   });
@@ -106,6 +111,7 @@ export class AxisQuantity extends EnumerationValue {
     inverted: false,
     fromTemperatureLuminosity: (temperature) => bpRpFromTemperature(temperature),
     fromStar: (star) => (Number.isFinite(star.bpRp) ? star.bpRp : bpRpFromTemperature(star.temperature)),
+    fromCurvePoint: (point) => point.bpRp,
     toTemperature: (value) => temperatureFromBpRp(value),
     temperatureRange: BP_RP_TEMPERATURE_RANGE,
   });
@@ -131,6 +137,7 @@ export class AxisQuantity extends EnumerationValue {
     inverted: true,
     fromTemperatureLuminosity: (temperature, luminosity) => absoluteVisualMagnitude(luminosity, temperature),
     fromStar: (star) => star.absoluteV,
+    fromCurvePoint: (point) => point.absoluteV,
     toLuminosity: (value, temperature) => luminosityFromAbsoluteVisualMagnitude(value, temperature),
     temperatureRange: TABLE_TEMPERATURE_RANGE,
   });
@@ -149,6 +156,7 @@ export class AxisQuantity extends EnumerationValue {
       const bpRp = Number.isFinite(star.bpRp) ? star.bpRp : bpRpFromTemperature(star.temperature);
       return bolometricMagnitudeFromLuminosity(star.luminosity) - gBolometricCorrection(bpRp);
     },
+    fromCurvePoint: (point) => point.absoluteG,
     toLuminosity: (value, temperature) =>
       luminosityFromBolometricMagnitude(value + gBolometricCorrection(bpRpFromTemperature(temperature))),
     temperatureRange: BP_RP_TEMPERATURE_RANGE,
@@ -202,6 +210,17 @@ export class AxisQuantity extends EnumerationValue {
   /** Chart coordinate of a temperature–luminosity pair. */
   public chartValueOf(temperature: number, luminosity: number): number {
     return this.toChart(this.config.fromTemperatureLuminosity(temperature, luminosity));
+  }
+
+  /** Chart coordinate of a guide point: the value it carries, or else the one its (T, L) gives. */
+  public chartValueOfCurvePoint(point: ClassCurvePoint): number {
+    const value = this.config.fromCurvePoint?.(point);
+    return value === undefined ? this.chartValueOf(point.temperature, point.luminosity) : this.toChart(value);
+  }
+
+  /** Whether this quantity can place a guide point. */
+  public acceptsCurvePoint(point: ClassCurvePoint): boolean {
+    return this.config.fromCurvePoint?.(point) !== undefined || this.acceptsTemperature(point.temperature);
   }
 
   /** Whether this quantity can place a star of temperature T (K). */

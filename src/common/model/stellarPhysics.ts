@@ -86,7 +86,10 @@ export type WhiteDwarfRow = {
 export const DWARF_TABLE: readonly DwarfRow[] = dwarfJson.rows as DwarfRow[];
 export const WHITE_DWARF_TABLE: readonly WhiteDwarfRow[] = whiteDwarfJson.rows as WhiteDwarfRow[];
 
-/** A monotonic piecewise-linear lookup y(x), clamped at both ends. */
+/**
+ * A piecewise-linear lookup y(x), clamped at both ends. y need not be monotonic (bolometric corrections
+ * are not), but each x may appear only once, or the lookup would be ambiguous.
+ */
 export class Interpolator {
   private readonly xs: Float64Array;
   private readonly ys: Float64Array;
@@ -94,6 +97,9 @@ export class Interpolator {
   /** Pairs need not be sorted; pairs with a non-finite member are dropped. */
   public constructor(pairs: readonly (readonly [number, number])[]) {
     const clean = pairs.filter(([x, y]) => Number.isFinite(x) && Number.isFinite(y)).sort((a, b) => a[0] - b[0]);
+    if (clean.some(([x], i) => x === clean[i - 1]?.[0])) {
+      throw new Error("Interpolator: duplicate x value");
+    }
     this.xs = Float64Array.from(clean, ([x]) => x);
     this.ys = Float64Array.from(clean, ([, y]) => y);
   }
@@ -136,8 +142,29 @@ export class Interpolator {
   }
 }
 
+/**
+ * The dwarf rows with a BP−RP colour, as far as BP−RP keeps reddening. After M8.5 the table's BP−RP turns
+ * back to the blue (5.10, then 4.78 and 4.86), so those last rows can't be used to read a temperature
+ * from a colour, and would put a hook in the main sequence.
+ */
+const BP_RP_ROWS: readonly DwarfRow[] = ((): DwarfRow[] => {
+  const rows: DwarfRow[] = [];
+  let reddest = Number.NEGATIVE_INFINITY;
+  for (const row of DWARF_TABLE) {
+    if (row.bpRp !== null && row.bpRp > reddest) {
+      reddest = row.bpRp;
+      rows.push(row);
+    }
+  }
+  return rows;
+})();
+
 const dwarfPairs = (x: (row: DwarfRow) => number | null, y: (row: DwarfRow) => number | null): [number, number][] =>
   DWARF_TABLE.map((row) => [x(row) ?? Number.NaN, y(row) ?? Number.NaN]);
+
+/** Pairs keyed on or giving BP−RP, from the rows where that colour is single-valued. */
+const bpRpPairs = (x: (row: DwarfRow) => number | null, y: (row: DwarfRow) => number | null): [number, number][] =>
+  BP_RP_ROWS.map((row) => [x(row) ?? Number.NaN, y(row) ?? Number.NaN]);
 
 const logT = (row: DwarfRow): number | null => (row.teff === null ? null : Math.log10(row.teff));
 
@@ -148,18 +175,18 @@ const dwarfBcG = (row: DwarfRow): number | null =>
 const BC_V_OF_LOG_T = new Interpolator(dwarfPairs(logT, (row) => row.bcV));
 const BV_OF_LOG_T = new Interpolator(dwarfPairs(logT, (row) => row.bv));
 const LOG_T_OF_BV = new Interpolator(dwarfPairs((row) => row.bv, logT));
-const LOG_T_OF_BP_RP = new Interpolator(dwarfPairs((row) => row.bpRp, logT));
-const BP_RP_OF_LOG_T = new Interpolator(dwarfPairs(logT, (row) => row.bpRp));
-const BC_G_OF_BP_RP = new Interpolator(dwarfPairs((row) => row.bpRp, dwarfBcG));
+const LOG_T_OF_BP_RP = new Interpolator(bpRpPairs((row) => row.bpRp, logT));
+const BP_RP_OF_LOG_T = new Interpolator(bpRpPairs(logT, (row) => row.bpRp));
+const BC_G_OF_BP_RP = new Interpolator(bpRpPairs((row) => row.bpRp, dwarfBcG));
 const G_MINUS_V_OF_BP_RP = new Interpolator(
-  dwarfPairs(
+  bpRpPairs(
     (row) => row.bpRp,
     (row) => row.gMinusV,
   ),
 );
 const MAIN_SEQUENCE_LOG_L_OF_LOG_T = new Interpolator(dwarfPairs(logT, (row) => row.logL));
 const MAIN_SEQUENCE_M_G_OF_BP_RP = new Interpolator(
-  dwarfPairs(
+  bpRpPairs(
     (row) => row.bpRp,
     (row) => row.mG,
   ),

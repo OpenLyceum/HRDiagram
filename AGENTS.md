@@ -34,14 +34,17 @@ Data, formulas and their sources are in [`doc/model.md`](doc/model.md). Architec
   luminosities, radii and kinds are derived at load time by `stellarPhysics.ts`, `spectralTypes.ts` and
   `StarCatalog.ts`, which the specs in `tests/model/` cover.
 - **Gaia saturates brighter than G ≈ 3**, so the brightest stars use Hipparcos photometry and spectral
-  types. Three garbled or companion Hipparcos types (Capella, Dubhe, Izar) are overridden in the fetch
+  types. Four garbled or companion Hipparcos types (Almach, Capella, Dubhe, Izar) are overridden in the fetch
   script, and the overrides are recorded in `namedStars.json`.
 - **Axes are AxisQuantity values** (`src/common/model/AxisQuantity.ts`). Each one knows its range,
   log scale and direction, and how to place a (T, L) pair or a real star, including measured colours
-  and magnitudes. `acceptsTemperature` keeps curves out of temperatures the reference tables only
+  and magnitudes. Class-curve points carry the spectral type, colours and magnitudes their source gives,
+  and the axes use those (`chartValueOfCurvePoint`). `acceptsTemperature` keeps curves out of temperatures the reference tables only
   clamp.
 - **Hot stars are always on the left, and bright stars always on top.** The temperature axis and the
   magnitude axes are inverted through `ChartTransform.modelX/YRangeInverted`.
+- **A catalogued type can lose to the colour.** For dwarfs, a type with no subtype, or one far from the
+  measured colour, is overruled in `StarCatalog.ts` (`Star.spectralTypeOverruled`), and the star card says so.
 - **The guides are approximate.** The main sequence (Pecaut & Mamajek) and the white dwarf sequence
   (Montreal 0.6 M☉ DA) are published tables. The giant and supergiant curves are rounded textbook
   magnitudes; treat them as guides, not calibrations.
@@ -83,6 +86,9 @@ Standard fleet pattern:
 - Colour is never the only cue on Star Samples: nearest stars are circles, brightest diamonds, both
   squares. The Gaia Census points are too small for shapes, so its table gives each kind's count and
   share in text.
+- Values drawn in the panels (Explore readouts, Radius table and equation, star card, census table) are also
+  accessible paragraphs, updated with the model. The star markers and the star plot have the `application`
+  role and an `aria-label`.
 
 ## Compliance carve-outs
 

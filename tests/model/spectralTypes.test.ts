@@ -28,6 +28,9 @@ describe("parseSpectralType", () => {
     ["K0V SB", 50, "V"],
     ["A0m...", 20, null],
     ["M5", 65, null],
+    ["gK0III", 50, "III"],
+    ["dM0V", 60, "V"],
+    ["K", 55, null],
   ])("%s → code %d, class %s", (text, code, luminosityClass) => {
     const parsed = parseSpectralType(text);
     expect(parsed?.code).toBeCloseTo(code);
@@ -35,8 +38,18 @@ describe("parseSpectralType", () => {
   });
 
   it("reads white dwarf types and their temperature index", () => {
-    expect(parseSpectralType("DA2")).toEqual({ code: null, luminosityClass: "D", whiteDwarfTemperature: 25200 });
+    expect(parseSpectralType("DA2")).toEqual({
+      code: null,
+      subtypeKnown: false,
+      luminosityClass: "D",
+      whiteDwarfTemperature: 25200,
+    });
     expect(parseSpectralType("DG")?.luminosityClass).toBe("D");
+  });
+
+  it("says when the subtype is missing", () => {
+    expect(parseSpectralType("K:...")?.subtypeKnown).toBe(false);
+    expect(parseSpectralType("K5V")?.subtypeKnown).toBe(true);
   });
 
   it("returns null for strings without a type", () => {
@@ -61,5 +74,8 @@ describe("temperature scales", () => {
     expect(formatSpectralCode(42)).toBe("G2");
     expect(formatSpectralCode(65.5)).toBe("M5.5");
     expect(formatSpectralCode(9.8)).toBe("B0");
+    expect(formatSpectralCode(69.75)).toBe("M9.5");
+    expect(formatSpectralCode(80)).toBe("M9.5");
+    expect(formatSpectralCode(-1)).toBe("O0");
   });
 });

@@ -18,7 +18,7 @@ src/preferences/
 src/common/model/
   stellarPhysics.ts     pure functions + Interpolator over the bundled reference tables
   spectralTypes.ts      spectral codes, MK parser, temperature scales by class
-  luminosityClasses.ts  class curves and the instability strip, as (T, L) lists
+  luminosityClasses.ts  class curves ((T, L) plus the type, colours or magnitudes the source gives), instability strip
   StarCatalog.ts        snapshot → NAMED_STARS (Star objects) and GAIA_CENSUS (typed columns)
   StarCategory.ts       typed category enumeration (`dwarf`, `subgiant`, `giant`, `supergiant`, `whiteDwarf`)
   AxisQuantity.ts       what an axis shows, how to place (T, L) or a star, and the inverse
@@ -104,7 +104,8 @@ honours `Retry-After`, and `FETCH_CACHE_DIR=<dir>` caches responses for developm
 
 - `tests/model/` covers the conversions (Sun, isoradius lines, magnitudes, colours, white dwarf size),
   the spectral-type parser, and the decoded catalogue: Sirius, Arcturus, Betelgeuse and Proxima land
-  at their literature values, and the census mix is checked.
+  at their literature values, the census mix is checked, and Hipparcos types far from the star's B − V are
+  listed by name, so a refresh that brings in a new one fails.
 - `tests/memory-leak.test.ts`:
   - `PointCloudNode` disposal (including releasing `ChartTransform.changedEmitter` listeners);
   - create/drop garbage collection of all four screen models (`ExploreModel`, `RadiusModel`,
@@ -112,6 +113,8 @@ honours `Retry-After`, and `FETCH_CACHE_DIR=<dir>` caches responses for developm
   - listener-count stability across guide redraws, axis switches, and driving `HRChartNode`,
     `CursorStarNode`, `SizeComparisonNode`, `StarCardNode`, and `StarPlotNode`.
 - `npm run test:browser` runs `tests/browser/layout.spec.ts`, checking region overlap in every
-  screen and locale.
+  screen and locale, and `tests/browser/accessibility.spec.ts`, checking roles, names, announcements
+  and the accessible paragraphs.
+- `tests/view/` covers number formatting, the projector-mode distance colours and the legend repaint.
 - `tests/model/stellarPhysics.test.ts` also checks the Stefan–Boltzmann scalings the Radius screen
   teaches (×4 in L doubles R; ×2 in T quarters R) and the Sun's M_bol 4.74.
